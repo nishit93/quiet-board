@@ -195,6 +195,9 @@
   // ---- Sync -----------------------------------------------------------------------------------------------
 
   const api = () => {
+    // A copy of the site opened on a developer's computer must never talk to the real server unless mg-api names one. (The server
+    // creates the player but the browser hides the answer, so each retry would leave another empty player behind.)
+    if (!ls.get('mg-api') && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return '';
     const url = (ls.get('mg-api') || cfg.api || '').replace(/\/+$/, '');
     return /^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(url) ? url : '';
   };

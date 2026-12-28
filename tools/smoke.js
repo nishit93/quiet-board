@@ -479,7 +479,8 @@
       check('Visitors', 'nothing is sent when sharing is off', (await body({ 'mg-usage-off': '1' })).b === null);
       if (['localhost', '127.0.0.1'].includes(location.hostname)) {
         seed({}); localStorage.removeItem('mg-api');
-        const g = await open('games/hanoi/', 300); const r = g.w.MGProgress._visitBody(true); g.close();
+        const g = await open('games/hanoi/', 300); const r = g.w.MGProgress._visitBody(true), syncs = g.w.MGProgress.configured(); g.close();
+        check('Saving online', 'a local copy of the site never talks to the real server', !syncs, 'it would sync');
         check('Visitors', 'nothing is sent from a local copy of the site unless a test server is named', r === null, JSON.stringify(r));
       }
       const first = await body({ 'mg-device': 'abc123' });
