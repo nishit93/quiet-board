@@ -26,6 +26,9 @@
   let testCode = '';
   const w_note = g => ((g.d.querySelector('.account-note') || {}).textContent || '').trim();   // the message line of the sign-in sheet
 
+  // A player who is signed in with Google (the Progress page is only for them).
+  const SIGNED = { 'mg-google': '1', 'mg-player': JSON.stringify({ id: 'a'.repeat(32), token: 'B'.repeat(43) }) };
+
   // Saved data as it looked before progress tracking existed, and with damaged records.
   const LEGACY = {
     'sudoku-best-easy': '210000', 'hanoi-n': '4', 'hanoi-best-4': '19', 'fifteen-best-4': JSON.stringify({ moves: 62, ms: 90500 }),
@@ -263,6 +266,7 @@
       const hp = await open("", 700);
       check("Home header", "a player with a streak still sees Surprise me, and no streak line", !!hp.d.querySelector("header.top .sub #surprise") && !/streak/.test(hp.d.querySelector("header.top").textContent), hp.d.querySelector("header.top").textContent.replace(/s+/g, " "));
       hp.close();
+      for (const [k, v] of Object.entries(SIGNED)) localStorage.setItem(k, v);
       const sp = await open("#stats", 1200);
       check("Home header", "the Progress page shows the streak", /streak/i.test(sp.d.querySelector("#view").textContent));
       sp.close();
@@ -880,9 +884,9 @@
       m.close();
 
       // stats page
-      seed({ ...LEGACY, 'mg-progress': JSON.stringify({ state: { favourites: {}, bests: { 'sudoku-best-easy': { v: 210000, dir: 'min', t: 5 }, 'hanoi-best-4': { v: 19, dir: 'min', t: 5 }, '2048-best': { v: 2200, dir: 'max', t: 5 } }, stats: { 'plays-dabc123': 3, 'pento-solved': 2, 'klondike-wins': 7, 'freecells-wins': 7 }, settings: {}, days: ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-07'] } }) });
+      seed({ ...LEGACY, ...SIGNED, 'mg-progress': JSON.stringify({ state: { favourites: {}, bests: { 'sudoku-best-easy': { v: 210000, dir: 'min', t: 5 }, 'hanoi-best-4': { v: 19, dir: 'min', t: 5 }, '2048-best': { v: 2200, dir: 'max', t: 5 } }, stats: { 'plays-dabc123': 3, 'pento-solved': 2, 'klondike-wins': 7, 'freecells-wins': 7 }, settings: {}, days: ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-07'] } }) });
       let h = await open('', 700);
-      h.w.location.hash = '#stats'; await until(() => h.d.querySelector('.stat-tile'), 10000);
+      h.w.location.hash = '#stats'; await until(() => h.d.querySelector('.st-num'), 10000);
       const tiles = [...h.d.querySelectorAll('.st-num')].map(b => b.textContent);
       check('Stats', 'the stats page shows streak, longest streak, days played and games played', tiles.length >= 4 && tiles[1] === '3' && tiles[2] === '4', tiles.join());
       check('Stats', 'it opens with the streak as one big number', !!h.d.querySelector('.st-big .st-num'));
@@ -891,10 +895,49 @@
       check('Stats', 'best results are shown in plain words: a time, moves, a score and wins', /Sudoku/.test(text) && /3:30/.test(text) && /19 moves/.test(text) && /2200/.test(text) && /Pentominoes/.test(text) && /Won\s*2/.test(text), text.slice(0, 900));
       check('Stats', 'games that were removed do not show up', !/Klondike|Free Cells|Won\s*7|undefined/.test(text), text.slice(0, 900));
       h.close();
-      seed({});
+      seed({ ...SIGNED });
       h = await open('#stats', 900);
       await until(() => /Finish a puzzle/.test(h.d.getElementById('view').textContent), 10000);
       check('Stats', 'with nothing played, it says so kindly instead of showing a blank page', /Finish a puzzle/.test(h.d.getElementById('view').textContent));
+      h.close();
+
+      // The Progress page is for players who are signed in: everybody else sees one message and one button.
+      const seen = h => h.d.getElementById('view').textContent.replace(/\s+/g, ' ');
+      seed({});
+      h = await open('#stats', 700);
+      check('Progress page', 'a new visitor sees only the way to sign in, and no numbers', !!h.d.querySelector('#view [data-act="account"]') && /See your progress/.test(seen(h)) && !/is safe/.test(seen(h)) && !h.d.querySelector('.st-num, .cal'), seen(h));
+      check('Progress page', 'backup and progress codes are gone from it', !/backup|back up|code|on this device/i.test(seen(h)) && !h.d.getElementById('progress'), seen(h));
+      h.d.querySelector('#view [data-act="account"]').click();
+      check('Progress page', 'its button opens the sign-in screen with the 18+ tick box', await until(() => h.d.querySelector('.sheet-wrap.account .account-age input'), 8000));
+      h.close();
+      const PLAYED = { 'hanoi-best-4': '19', 'mg-progress': JSON.stringify({ state: { favourites: {}, bests: { 'hanoi-best-4': { v: 19, dir: 'min', t: 5 } }, stats: { 'plays-dabc123': 3 }, settings: {}, days: ['2026-10-01', '2026-10-02'], lists: {} } }) };
+      seed({ 'hanoi-best-4': '19' });
+      h = await open('#stats', 700);
+      check('Progress page', 'so is a player who only has scores from long ago', /is safe/.test(seen(h)), seen(h));
+      h.close();
+      seed(PLAYED);
+      h = await open('#stats', 700);
+      check('Progress page', 'a player from before this change is told that nothing is lost', /is safe/.test(seen(h)) && !h.d.querySelector('.st-num'), seen(h));
+      h.w.fetch = async (url, o = {}) => new h.w.Response(JSON.stringify(String(url).includes('/v1/google') ? { id: 'a'.repeat(32), token: 'B'.repeat(43), state: {} } : String(url).includes('/v1/sync') ? { state: JSON.parse(o.body).state } : {}), { status: 200, headers: { 'content-type': 'application/json' } });
+      await h.w.MGProgress.signInGoogle('good');
+      check('Progress page', 'signing in fills the page at once, with what was played before', await until(() => h.d.querySelector('.st-num') && /19 moves/.test(seen(h)), 10000), seen(h));
+      check('Progress page', 'it then says where progress is kept and links to the account', /Saved to your account/.test(seen(h)) && /Your account/.test((h.d.querySelector('#view [data-act="account"]') || {}).textContent || ''), seen(h));
+      await h.w.MGProgress.signOut();
+      check('Progress page', 'signing out goes back to the sign-in message, and the games keep their scores', await until(() => /See your progress/.test(seen(h)), 5000) && !h.d.querySelector('.st-num') && h.w.localStorage.getItem('hanoi-best-4') === '19', seen(h));
+      h.close();
+      seed({ ...PLAYED, 'mg-kidmode': 'on' });
+      h = await open('#stats', 700);
+      check('Progress page', 'Kid mode has no Progress tab or menu link, and never offers sign-in there', h.w.getComputedStyle(h.d.querySelector('.tab[data-tab="stats"]')).display === 'none' && !h.d.querySelector('.drawer-stats') && !h.d.querySelector('#view [data-act="account"]') && !h.d.querySelector('.st-num'), seen(h));
+      h.close();
+      // Players who are not signed in can still erase their copy online, from the privacy page.
+      seed({ ...PLAYED, 'mg-player': SIGNED['mg-player'] });
+      h = await open('privacy/', 500);
+      const sent = []; h.w.confirm = () => true;
+      h.w.fetch = async (url, o = {}) => { sent.push(o.method + ' ' + url + ' ' + o.headers.authorization); return new h.w.Response(null, { status: sent.length === 1 ? 500 : 204 }); };
+      h.d.getElementById('erase').click();
+      check('Privacy page', 'when erasing fails it says so and keeps the key, so it can be tried again', await until(() => /Could not erase/.test(h.d.getElementById('erase-note').textContent), 8000) && !!h.w.localStorage.getItem('mg-player'), sent.join());
+      h.d.getElementById('erase').click();
+      check('Privacy page', 'anyone can erase their online data there, and the games keep their scores', await until(() => /is erased/.test(h.d.getElementById('erase-note').textContent), 8000) && sent[1] === 'DELETE ' + DEAD_API + '/v1/me Bearer ' + 'a'.repeat(32) + '.' + 'B'.repeat(43) && !h.w.localStorage.getItem('mg-player') && h.w.localStorage.getItem('mg-sync') === 'off' && h.w.localStorage.getItem('hanoi-best-4') === '19', sent.join());
       h.close();
 
       // puzzle of the day

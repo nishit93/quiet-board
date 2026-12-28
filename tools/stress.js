@@ -66,7 +66,7 @@
   const badText = d => { const t = (d.body && d.body.innerText) || ''; const m = t.match(/.{0,25}(\bNaN\b|undefined|\[object|\bnull\b).{0,25}/s); return m ? m[0].replace(/\s+/g, ' ') : ''; };
   const badWhere = d => { const re = /\bNaN\b|undefined|\[object|\bnull\b/; const tw = d.createTreeWalker(d.body, 4); let n; while ((n = tw.nextNode())) { if (re.test(n.nodeValue) && n.parentElement && getComputedStyle(n.parentElement).display !== 'none' && !n.parentElement.closest('script,style,noscript,[hidden]')) { const chain = []; for (let e = n.parentElement; e && chain.length < 5; e = e.parentElement) chain.push(e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className ? '.' + String(e.className).split(' ')[0] : '')); return chain.join('<'); } } return ''; };
   const visible = el => { const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && el.offsetParent !== null; };
-  const SKIP = 'header.top,.drawer,.scrim,.howto,.more,.history,.coach,.sheet-wrap,.focus-handle,.kidbar,.demo-btn,.install,#progress,a[href]';
+  const SKIP = 'header.top,.drawer,.scrim,.howto,.more,.history,.coach,.sheet-wrap,.focus-handle,.kidbar,.demo-btn,.install,a[href]';
 
   async function hammer(g, n) {
     const { d, w } = g;
@@ -419,8 +419,8 @@ const KIDS = GAMES.filter(g => g.kids).length, ALL = GAMES.length, third = x => 
       }
       {
         const problems = [];
-        for (const width of [320, 375, 768]) {
-          seed({ 'mg-lang': 'hi' });
+        for (const [width, signed] of [[320, 0], [375, 0], [768, 0], [320, 1], [768, 1]]) {
+          seed({ 'mg-lang': 'hi', ...(signed ? { 'mg-google': '1', 'mg-player': JSON.stringify({ id: 'a'.repeat(32), token: 'B'.repeat(43) }), 'hanoi-best-4': '19', 'sudoku-best-easy': '210000' } : {}) });
           const e0 = window.__errs.length;
           const p = await open('', { width, wait: 800 });
           const issues = [];

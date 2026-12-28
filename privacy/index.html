@@ -15,6 +15,7 @@
     .policy h1 { margin: 20px 0 4px; }
     .policy h2 { margin: 32px 0 8px; font-size: 1.25rem; }
     .policy li { margin: 8px 0; }
+    .policy .erase { margin: 0; }
     .policy .back { display: inline-flex; align-items: center; min-height: 48px; }
   </style>
 </head>
@@ -29,8 +30,8 @@
     <h2>What stays on your device</h2>
     <p>Your games, scores, favourites, lists and settings are saved on your own device. We do not use cookies.</p>
 
-    <h2>Progress backup</h2>
-    <p>After you first play a game, save a favourite or set a score, a copy of your progress is saved on our server, so that you can move it to another device with a progress code. It is stored under a random number, not under your name. It holds:</p>
+    <h2>The copy on our server</h2>
+    <p>After you first play a game, save a favourite or set a score, an anonymous copy of your progress is saved on our server. It is there so that your progress is complete if you sign in later, and so that we can see which games people like most. It is stored under a random number, not under your name. It holds:</p>
     <ul>
       <li>favourites, your game lists and the names you give them, best scores, wins, the days you played, and game settings</li>
       <li>your country, estimated from your device's time zone, and your chosen language</li>
@@ -40,7 +41,7 @@
     <p>Please do not put personal details in the names of your lists.</p>
 
     <h2>Signing in with Google (optional)</h2>
-    <p>You can sign in with Google to keep your progress on all your devices. You never have to: every game works without it. If you sign in:</p>
+    <p>You can sign in with Google to see your streaks, calendar and best scores on the Progress page, on all your devices. You never have to: every game works without it. If you sign in:</p>
     <ul>
       <li>we store a scrambled code made from your Google account number, so that we can find your progress again. It cannot be turned back into your account</li>
       <li>Google's sign-in message may also contain your name, email address and picture. We do not store or use them</li>
@@ -60,7 +61,7 @@
     <p>We do not store IP addresses in our database. The server uses them for a short time in memory to prevent abuse.</p>
 
     <h2>Children</h2>
-    <p>Some games are made for children. When Kid mode is on, or a game is opened from the Kids section, we do not count plays, features, errors or visits. Google sign-in is not offered there, and it is only for adults. Progress backup still works in the same way, under a random number. We do not knowingly collect names, contact details, photos, voice or precise location from anyone, including children. If you are a parent and want your child's record erased, use the steps below or write to us.</p>
+    <p>Some games are made for children. When Kid mode is on, or a game is opened from the Kids section, we do not count plays, features, errors or visits. Google sign-in and the Progress page are not offered there, and sign-in is only for adults. The anonymous copy of progress is still saved in the same way, under a random number. We do not knowingly collect names, contact details, photos, voice or precise location from anyone, including children. If you are a parent and want your child's record erased, use the steps below or write to us.</p>
 
     <h2>How long we keep it</h2>
     <ul>
@@ -70,7 +71,10 @@
     </ul>
 
     <h2>Erasing your data</h2>
-    <p>Open the Progress tab, then "Backup and sync", and choose "Erase my online data". Your record is deleted from our server straight away, and backup stops. To remove what is on your device as well, clear the site's data in your browser or uninstall the app. You can also write to us and we will help. An erased record can remain in backup copies for up to about 6 months, as described above.</p>
+    <p>Press this button on the device you play on. You do not need to be signed in. If you are signed in, it deletes your account as well.</p>
+    <p><button class="btn erase" id="erase" type="button">Erase my online data</button></p>
+    <p id="erase-note" role="status"></p>
+    <p>Your record is deleted from our server straight away, and nothing more is saved there from this device unless you sign in. To remove what is on your device as well, clear the site's data in your browser or uninstall the app. You can also write to us and we will help. An erased record can remain in backup copies for up to about 6 months, as described above.</p>
 
     <h2 id="delete-account">Deleting your account in The Quiet Board</h2>
     <p>If you signed in with Google, you can delete your account and everything stored with it, in the app or on the web:</p>
@@ -87,5 +91,28 @@
     <h2>Changes and contact</h2>
     <p>If this policy changes, we will update this page and the date at the top. Questions or requests: <a href="mailto:nishitjain93@gmail.com">nishitjain93@gmail.com</a></p>
   </main>
+  <script>
+    // Erases the record on our server for this device. The same steps as eraseOnline() in progress.js, without loading the games.
+    document.getElementById('erase').addEventListener('click', async () => {
+      const say = t => { document.getElementById('erase-note').textContent = t; }, b = document.getElementById('erase');
+      let player = null;
+      try { player = JSON.parse(localStorage.getItem('mg-player')); } catch {}
+      if (!confirm('Erase everything we hold online for this device?\n\nThis cannot be undone. The games on this device still remember your scores and levels.')) return;
+      b.disabled = true;
+      try {
+        if (player && player.id) {
+          if (!window.MG_CONFIG) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../games.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+          const own = localStorage.getItem('mg-api'), local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+          const base = (own || (local ? '' : MG_CONFIG.api) || '').replace(/\/+$/, '');
+          if (!base) throw new Error('no server');
+          const r = await fetch(base + '/v1/me', { method: 'DELETE', headers: { authorization: 'Bearer ' + player.id + '.' + player.token }, credentials: 'omit', cache: 'no-store' });
+          if (!r.ok && r.status !== 401) throw new Error('HTTP ' + r.status);
+        }
+        localStorage.removeItem('mg-player'); localStorage.removeItem('mg-google'); localStorage.setItem('mg-sync', 'off');
+        say('Done. Your online data is erased.');
+      } catch { say('Could not erase just now. Check your connection and try again.'); }
+      b.disabled = false;
+    });
+  </script>
 </body>
 </html>

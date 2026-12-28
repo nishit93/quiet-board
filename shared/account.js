@@ -1,5 +1,5 @@
 // Optional Google sign-in, to carry progress across devices (loaded by shell.js when its menu row is pressed).
-// Nobody has to sign in: guests, the progress code and playing offline all work without it. It is never offered in Kid mode or in a game
+// Nobody has to sign in: guests and playing offline work without it, but the Progress page is only for players who are signed in. It is never offered in Kid mode or in a game
 // opened from the Kids section. Everything is on one screen: a tick box confirms the player is 18 or older, and until it is ticked the
 // button does nothing and nothing is loaded from Google. The tick is not stored or sent anywhere.
 (() => {
@@ -94,11 +94,11 @@
     note(text);
     sheet.querySelector('[data-do="out"]').addEventListener('click', async () => {
       await P().signOut();
-      screen('Signed out', '<p class="sheet-sub">Your progress stays on this device and in your account. Sign in again at any time.</p>');
+      screen('Signed out', '<p class="sheet-sub">Your progress stays in your account. Sign in again at any time to see it.</p>');
     });
     sheet.querySelector('[data-do="delete"]').addEventListener('click', async () => {
-      if (!confirm('Delete your account and everything stored online?\n\nYour progress on this device stays, but it will no longer be backed up. This cannot be undone.')) return;
-      try { await P().eraseOnline(); screen('Account deleted', '<p class="sheet-sub">Your account and online data are deleted. Your progress stays on this device.</p>'); }
+      if (!confirm('Delete your account and everything stored online?\n\nThis cannot be undone. The games on this device still remember your scores and levels.')) return;
+      try { await P().eraseOnline(); screen('Account deleted', '<p class="sheet-sub">Your account and online data are deleted. The games on this device still remember your scores and levels.</p>'); }
       catch { note('Could not erase just now. Check your connection and try again.'); }
     });
   }

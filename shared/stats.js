@@ -1,5 +1,5 @@
 // The stats page: streaks, a calendar of the days you played, your puzzle-of-the-day record and your best result in every game.
-// Everything comes from the progress record kept on the device (and backed up if the player turned that on); nothing extra is stored.
+// Everything comes from the progress record kept on the device (and in the account of a player who is signed in); nothing extra is stored.
 //
 // Loaded on demand by the home page when #stats is opened. To show a new game's best scores here, add it to BEST below.
 (() => {
@@ -139,10 +139,11 @@
     }
     const art = g => (window.MG && MG.iconAttrs ? MG.iconAttrs(g) : '');
     const longest = longestStreak(days);
+    const said = P.signedIn && P.signedIn() ? 'Saved to your account. Nothing here is shared.' : 'Nothing here is shared.';
     el.innerHTML = `
       <div class="topbar"><a class="back" href="#all">‹ All games</a></div>
       <h2 class="view-title">Your stats</h2>
-      <p class="section-blurb">Kept on this device${P.configured && P.configured() && P.syncEnabled && P.syncEnabled() ? ' and backed up online' : ''}. Nothing here is shared.</p>
+      <p class="section-blurb" id="p-status" data-text="${said}">${said}</p>
 
       <section class="st-card st-hero">
         <div class="st-big"><b class="st-num">${sum.streak || 0}</b><span>day streak</span></div>

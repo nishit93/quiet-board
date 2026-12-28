@@ -567,8 +567,6 @@ h1 {
 .stat-row > div { flex: 1; background: var(--surface); border-radius: 16px; padding: 12px 8px; text-align: center; box-shadow: var(--shadow); }
 .stat-row b { display: block; font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
 .stat-row small { color: var(--muted); font-size: .78rem; }
-.progress-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.progress-actions .btn { margin: 0; padding: 8px 14px; font-size: .88rem; }
 
 /* Keep long game names on one line next to the three header buttons */
 @media (max-width: 420px) {
@@ -1509,3 +1507,11 @@ button.drawer-account { width: 100%; font: inherit; font-weight: 500; text-align
   body[data-game] header.top .title { container-type: inline-size; }
   body[data-game] header.top h1 { font-size: 1.1rem; font-size: clamp(.8rem, 16cqw, 1.4rem); }
 }
+
+/* Progress page: only for players who are signed in, and not part of Kid mode. */
+.kidmode .tabbar [data-tab="stats"] { display: none; }
+.signin-card { padding: 28px 22px; text-align: center; }
+.signin-card h2 { margin: 0 0 8px; }
+.signin-card p { margin: 0 auto 12px; max-width: 34ch; }
+.signin-card .btn { margin: 8px auto 14px; }
+.about-link .btn { margin: 0; }

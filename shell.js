@@ -383,7 +383,7 @@
     ${km ? '' : `<a class="drawer-kids" href="${root}#kids">${FACE} Great for kids</a>`}
     <a class="drawer-kids drawer-favs" href="${root}#favs">♥ Favourites</a>
     <a class="drawer-kids drawer-lists" href="${root}#lists">☰ Your lists</a>
-    <a class="drawer-kids drawer-stats" href="${root}#stats">▤ Your stats</a>
+    ${km ? '' : `<a class="drawer-kids drawer-stats" href="${root}#stats">▤ Your progress</a>`}
     <a class="drawer-kids drawer-about" href="${root}#about">ⓘ About</a>
     ${SECTIONS.map(s => {
       const games = GAMES.filter(g => g.sec === s.id && (!km || g.kids));
@@ -778,7 +778,7 @@
     paintPlates();
   } catch { /* old browser: glyphs stay */ }
 
-  window.MG = { root, game, kids, store, fmt, overlay, seg, clock, wait, shuffle, esc, badge, ageText, iconAttrs, hueOf, isKidMode, setKidMode, saveSheet, daily, dailyDone, dailyStreak, demo: () => loadTutorial(true), FACE };
+  window.MG = { root, game, kids, store, fmt, overlay, seg, clock, wait, shuffle, esc, badge, ageText, iconAttrs, hueOf, isKidMode, setKidMode, saveSheet, openAccount, canSignIn: () => canSignIn(isKidMode()), daily, dailyDone, dailyStreak, demo: () => loadTutorial(true), FACE };
 
   // Show the gesture tutorial on arrival, until a level of this game has been won.
   // The gesture demo no longer starts by itself: it plays only when "Show me a quick demo" is pressed.

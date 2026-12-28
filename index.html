@@ -102,12 +102,6 @@
         <button class="install-close" id="install-close" aria-label="Not now">✕</button>
       </div>
     </div>
-    <details id="progress" class="howto" hidden>
-      <summary>Backup and sync</summary>
-      <p class="section-blurb" id="p-status"></p>
-      <div class="progress-actions" id="p-actions"></div>
-      <p class="section-blurb" id="p-note" aria-live="polite"></p>
-    </details>
   </main>
   <script src="games.js"></script>
   <script src="i18n.js"></script>
@@ -233,7 +227,7 @@
           <h3>Why it is free</h3>
           <p>Because puzzles belong to everybody. These games have been passed from person to person for generations, and it feels wrong to put a price on a quiet moment. We make this for the pleasure of it. There are no ads, no sign-up, no paywall, and we do not sell your attention or your data.</p>
           <h3>Your privacy</h3>
-          <p>Your progress stays on your own device. If you want it, an anonymous backup lets you carry your streaks and scores to another phone with a progress code. It holds no name or email, only your country (guessed from your phone's time zone) and your language, so we can see roughly where people play. We never store your IP address. You can also sign in with Google to keep your progress on all your devices. It is optional, and we keep only a scrambled code for the account.</p>
+          <p>You can play without an account. Your scores, favourites and lists are saved on your own device, with an anonymous copy on our server. It holds no name or email, only your country (guessed from your phone's time zone) and your language, so we can see roughly where people play. If you sign in with Google, your progress is there on all your devices, and we keep only a scrambled code for the account. We never store your IP address.</p>
           <h3>Say hello</h3>
           <p>Found a bug, or a game we should add? Tell us. A puzzle you love is probably one somebody else would love too.</p>
           <p>Email us: <a href="mailto:nishitjain93@gmail.com">nishitjain93@gmail.com</a></p>
@@ -242,7 +236,22 @@
 
       // Your stats: the page's code is loaded when it is first opened.
       function showStats() {
-        const draw = () => { try { MGStats.render(view, P); view.insertAdjacentHTML('beforeend', '<p class="about-link"><a href="#about">About The Quiet Board</a></p>'); } catch (err) { console.error(err); view.innerHTML = '<div class="topbar"><a class="back" href="#all">‹ All games</a></div><p class="empty">Could not show your stats right now.</p>'; } };
+        const top = '<div class="topbar"><a class="back" href="#all">‹ All games</a></div>', about = '<p class="about-link"><a href="#about">About The Quiet Board</a></p>';
+        if (kidMode()) { view.innerHTML = `${top}<p class="empty">Progress is not shown in Kid mode.</p>`; return; }
+        // Progress is for players who are signed in. Everything is still remembered quietly, so the page is full from the first sign-in.
+        if (M.canSignIn && M.canSignIn() && !P.signedIn()) {
+          const sum = P.summary();
+          view.innerHTML = `${top}
+            <section class="st-card signin-card">
+              <h2>See your progress</h2>
+              <p>Your streaks, your calendar and your best scores, on every device where you sign in.</p>
+              ${sum.plays > 0 || sum.favourites > 0 || Object.keys((P._state && P._state().bests) || {}).length ? '<p>What you have played so far is safe, and will be here when you sign in.</p>' : ''}
+              <button class="btn" type="button" data-act="account">Sign in with Google</button>
+              <p class="section-blurb">For adults, 18 and over. Every game works without signing in.</p>
+            </section>${about}`;
+          return;
+        }
+        const draw = () => { try { MGStats.render(view, P); view.insertAdjacentHTML('beforeend', (M.canSignIn && M.canSignIn() ? '<p class="about-link"><button class="btn ghost" type="button" data-act="account">Your account</button></p>' : '') + about); drawProgress(); } catch (err) { console.error(err); view.innerHTML = '<div class="topbar"><a class="back" href="#all">‹ All games</a></div><p class="empty">Could not show your stats right now.</p>'; } };
         if (window.MGStats) return draw();
         const s = document.createElement('script');
         s.src = 'shared/stats.js';
@@ -301,7 +310,7 @@
       }
 
       // Changes whenever a list, its name or its games change, so the page knows when to redraw.
-      const signature = () => JSON.stringify(collections().map(c => [c.id, c.name, c.games]));
+      const signature = () => JSON.stringify([collections().map(c => [c.id, c.name, c.games]), location.hash === '#stats' && [!!(P.signedIn && P.signedIn()), P.summary().plays, Object.keys((P._state && P._state().bests) || {}).length]]);
       let favSig = '';
 
       // ---- The views ----
@@ -381,42 +390,19 @@
         try { draw(); } catch (err) { console.error('Home page drawing failed, showing the plain list:', err); try { fallback(); } catch {} }
       }
 
-      // ---- Streak line, and the folded away progress and backup section ----
-      const when = ms => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      function statusText() {
-        if (!P.configured()) return 'Your progress is saved on this device.';
-        if (!P.syncEnabled()) return 'Online backup is off. Your progress is saved on this device.';
-        const s = P.status();
-        return {
-          ok: `Backed up online. Last saved at ${when(s.lastSync)}.`,
-          syncing: 'Saving…',
-          offline: 'You are offline. Saved on this device, and it will back up when you are back online.',
-          error: 'Could not reach the server. Saved on this device. Trying again soon.',
-        }[s.status] || 'Saved on this device. Backing up soon.';
-      }
+      // ---- The line under the title, and a word on the Progress page when saving to the account has to wait ----
       function drawProgress() {
-        const sum = P.summary();
-        const has = sum.plays > 0 || sum.favourites > 0 || (P.lists && P.lists().length > 0);
         // One quiet line under the title instead of a big panel.
         const sub = document.querySelector('header.top .sub');
         if (sub) {
           // Always the same line: the streak lives on the Progress page only.
           sub.innerHTML = 'Quite bored? <a href="#" id="surprise">Surprise me</a>';
         }
-        document.getElementById('progress').hidden = !has || location.hash !== '#stats';
-        const _pstreak = document.getElementById('p-streak'); if (_pstreak) _pstreak.textContent = sum.streak;
-        const _pplays = document.getElementById('p-plays'); if (_pplays) _pplays.textContent = sum.plays;
-        const _pfavs = document.getElementById('p-favs'); if (_pfavs) _pfavs.textContent = sum.favourites;
-        document.getElementById('p-status').textContent = statusText();
-        const actions = document.getElementById('p-actions');
-        if (!P.configured()) { actions.innerHTML = ''; return; }
-        actions.innerHTML = P.syncEnabled()
-          ? '<button class="btn ghost" data-act="copy">Copy progress code</button><button class="btn ghost" data-act="use">Use a code</button><button class="btn ghost" data-act="erase">Erase my online data</button>'
-          : '<button class="btn" data-act="on">Back up my progress online</button><button class="btn ghost" data-act="use">Use a code</button>';
+        const line = document.getElementById('p-status'), wait = P.signedIn && P.signedIn() && { offline: 'You are offline. New results will reach your account when you are back online.', error: 'Could not reach your account just now. Trying again soon.' }[P.status().status];
+        if (line) line.textContent = wait || line.dataset.text;
       }
-      const note = text => { document.getElementById('p-note').textContent = text; };
 
-      document.addEventListener('click', async e => {
+      document.addEventListener('click', e => {
         const chip = e.target.closest('[data-chip]');
         if (chip) { chosen = chip.dataset.chip; MG.store.set('mg-chip', chosen); safeDraw(); return; }
         const heart = e.target.closest('[data-fav]');
@@ -439,25 +425,7 @@
           if (cur && confirm(`Delete the list “${cur.name}”?\n\nThe games stay; only the list is removed.`)) { P.deleteList(btn.dataset.list); location.hash = '#lists'; safeDraw(); }
           return;
         }
-        if (act === 'on') { P.setSyncEnabled(true); note('Online backup is on.'); }
-        if (act === 'copy') {
-          const code = P.exportCode();
-          if (!code) return note('Play a game first, then there will be something to save.');
-          try { await navigator.clipboard.writeText(code); note('Code copied. Keep it somewhere safe: anyone who has it can see and change your progress.'); }
-          catch { prompt('Copy this progress code and keep it safe:', code); }
-        }
-        if (act === 'use') {
-          const code = prompt('Paste the progress code from your other device:');
-          if (!code) return;
-          note('Checking…');
-          const r = await P.useCode(code);
-          note({ ok: 'Done. Your progress from both devices is now combined.', invalid: 'That does not look like a progress code.', unknown: 'That code was not recognised.' }[r] || 'Could not reach the server. Try again when you are online.');
-        }
-        if (act === 'erase' && confirm('Erase everything stored online?\n\nYour progress on this device stays, but it will no longer be backed up.')) {
-          try { await P.eraseOnline(); note('Your online data was erased and backup is off.'); }
-          catch { note('Could not erase just now. Check your connection and try again.'); }
-        }
-        drawProgress();
+        if (act === 'account' && M.openAccount) M.openAccount();
       });
 
       // Creating a list from the Your lists page.

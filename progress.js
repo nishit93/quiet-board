@@ -312,7 +312,8 @@
 
   const hasProgress = () => state.days.length > 0 || Object.keys({ ...state.favourites, ...state.bests, ...state.stats, ...state.lists }).length > 0;
 
-  // Move progress to another device: the code is the guest's id and secret. Whoever has it can see and change the progress.
+  // The old way to move progress to another device, before Google sign-in: the code is the guest's id and secret. No page offers it any
+  // more; it is kept for older saved copies of the home page and for the tests.
   const exportCode = () => { const p = getPlayer(); return p ? `${p.id}.${p.token}` : ''; };
 
   async function useCode(code) {
