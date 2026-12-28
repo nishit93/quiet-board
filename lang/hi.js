@@ -27,6 +27,7 @@
       'Games': 'खेल',
       'Find a game': 'खेल खोजें',
       'Back to all games': 'सारे खेलों पर वापस',
+      'Privacy policy': 'प्राइवेसी पॉलिसी',
       'Open games menu': 'मेन्यू खोलें',
       'Main': 'मुख्य',
       'Language': 'भाषा',

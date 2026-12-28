@@ -57,7 +57,7 @@
     {
       const sw = await (await fetch(base + 'sw.js', { cache: 'no-store' })).text();
       const files = new Set([...sw.matchAll(/'([^']+\.(?:js|css|png|svg|webmanifest))'/g)].map(m => m[1]).filter(p => p !== 'games.js' || true));
-      files.add('index.html');
+      files.add('index.html'); files.add('privacy/');
       for (const g of GAMES) { files.add(`games/${g.id}/`); files.add(`games/${g.id}/game.js`); }
       const bad = [];
       // A few at a time, and a missing file is tried once more: the host sometimes answers 503 when hit by a hundred requests at once.
