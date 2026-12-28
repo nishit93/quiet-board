@@ -34,6 +34,13 @@
     .an-tile, .an-slot { display: grid; place-items: center; flex: 0 1 56px; height: 56px; min-width: 0; padding: 0; border-radius: 12px; font: inherit; font-size: 1.6rem; font-weight: 700; line-height: 1; }
     .an-tile { border: 2px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; touch-action: manipulation; }
     .an-tile:active { background: var(--lagoon-soft); }
+    /* Longer words: a smaller word row, and the letters to tap in two rows so that they stay big enough. */
+    [data-n="6"] #slots, [data-n="7"] #slots, [data-n="8"] #slots { gap: 5px; }
+    [data-n="6"] #slots > *, [data-n="7"] #slots > *, [data-n="8"] #slots > * { flex-basis: 44px; height: 50px; font-size: 1.35rem; }
+    [data-n="6"] #tiles, [data-n="7"] #tiles, [data-n="8"] #tiles { flex-wrap: wrap; margin-left: auto; margin-right: auto; }
+    [data-n="6"] #tiles { max-width: 190px; }
+    [data-n="7"] #tiles, [data-n="8"] #tiles { max-width: 254px; }
+    #tiles .an-tile { flex-shrink: 0; }
     .an-tile.used { opacity: .25; cursor: default; }
     .an-slot { border: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent); }
     .right .an-tile { border-color: var(--lagoon); background: var(--lagoon-soft); color: var(--lagoon-ink); opacity: 1; }
@@ -75,6 +82,9 @@
         <button data-value="3">3 letters</button>
         <button data-value="4">4</button>
         <button data-value="5">5</button>
+        <button data-value="6">6</button>
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
       </div>
       <button class="btn" id="new">New round</button>
     </div>

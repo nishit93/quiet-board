@@ -1012,8 +1012,9 @@
       await playNew('Anagrams (every set has an answer, any real word counts, hint, answer, and a full round)', 'games/anagrams/', async (d, w) => {
         const g = w.__anagrams, bad = [], click = id => d.getElementById(id).click();
         const spell = word => { for (const c of word) { const b = [...d.querySelectorAll('#tiles .an-tile')].find(x => !x.disabled && x.textContent === c); if (!b) throw new Error('no tile for ' + c + ' in ' + word); b.click(); } };
-        for (const n of [3, 4, 5]) {
+        for (const n of [3, 4, 6, 7, 8, 5]) {
           const { sets, familiar, real } = g.words(n);
+          if (['GENOCIDE', 'SUICIDE', 'RACIST'].some(x => sets.includes([...x].sort().join('')))) bad.push('a gloomy word is used');
           if (sets.length < 200 || !sets.every(k => familiar[k] && familiar[k].every(x => real.has(x) && [...x].sort().join('') === k))) bad.push('word sets of ' + n);
           d.querySelector('#size [data-value="' + n + '"]').click();
           if (g.state().letters.length !== n || !g.answers().length) bad.push('a round of ' + n);

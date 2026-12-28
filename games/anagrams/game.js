@@ -7,7 +7,7 @@
   if (!ov.win) ov.win = ov.show; // an older shell.js has no celebration: show the plain message
 
   let size = MG.kids ? 3 : +MG.store.get('anagrams-n') || 4;
-  if (![3, 4, 5].includes(size)) size = 4;
+  if (!(size >= 3 && size <= 8)) size = 4;
   const lists = {};
   // round: the five letter sets. letters: the mixed tiles. placed: tile numbers in the order they were chosen.
   let round, at, letters, placed, helped, over, alone, finished;
@@ -56,6 +56,7 @@
     }));
     wordEl.textContent = `${at + 1}/${ROUND}`;
     aloneEl.textContent = alone;
+    slotsEl.parentNode.dataset.n = letters.length;
     solvedEl.textContent = +MG.store.get('anagrams-solved') || 0;
     clearBtn.disabled = over || !placed.length;
     mixBtn.disabled = hintBtn.disabled = skipBtn.disabled = over;
