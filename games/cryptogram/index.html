@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cryptogram: free to play, rules and history · The Quiet Board</title>
+  <meta name="theme-color" content="#F6F4EF">
+  <script>try{var t=localStorage.getItem('mg-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <!-- seo:start -->
+  <meta name="description" content="Cryptogram (USA, 1840): Crack the code and read the saying. Free to play online, no sign-up, with rules and history.">
+  <link rel="canonical" href="https://quietboard.org/games/cryptogram/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Quiet Board">
+  <meta property="og:title" content="Cryptogram · The Quiet Board">
+  <meta property="og:description" content="Cryptogram (USA, 1840): Crack the code and read the saying. Free to play online, no sign-up, with rules and history.">
+  <meta property="og:url" content="https://quietboard.org/games/cryptogram/">
+  <meta property="og:image" content="https://quietboard.org/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Cryptogram","url":"https://quietboard.org/games/cryptogram/","description":"Crack the code and read the saying. Swapping letters to hide a message is an old idea.","genre":["Puzzle","Word games"],"applicationCategory":"Game","gamePlatform":"Web browser","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"image":"https://quietboard.org/icon-512.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"The Quiet Board","url":"https://quietboard.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Quiet Board","item":"https://quietboard.org/"},{"@type":"ListItem","position":2,"name":"Word games","item":"https://quietboard.org/#words"},{"@type":"ListItem","position":3,"name":"Cryptogram","item":"https://quietboard.org/games/cryptogram/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you play Cryptogram?","acceptedAnswer":{"@type":"Answer","text":"A well-known saying is written in a secret code. Work out which letter is which and read it. Every letter has been swapped for another one, the same way all through the message. If X stands for E in one word, it stands for E everywhere. The small letter is the code. Tap a square and choose the letter you think it stands for. It fills in everywhere at once. No letter ever stands for itself, and no two codes stand for the same letter. Easy gives you half of the letters, Medium gives you a quarter, and Hard gives you none. Hint puts one right letter in place. Show answer lets you read the whole…"}},{"@type":"Question","name":"Where does Cryptogram come from?","acceptedAnswer":{"@type":"Answer","text":"Swapping letters to hide a message is an old idea. Julius Caesar is said to have done it in his private letters. In the 800s Al-Kindi, a scholar in Baghdad, explained how to break such codes by counting how often each letter appears, and that is still the best way to begin. Around 1840 the American writer Edgar Allan Poe invited newspaper readers to send him messages in code and printed his answers, which helped to make secret writing a popular pastime. Cryptograms have been a regular in puzzle pages ever since."}},{"@type":"Question","name":"Is Cryptogram free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. Cryptogram on The Quiet Board is free, works in any browser on a phone or computer, needs no account and keeps your best scores on your device."}}]}]}</script>
+  <!-- seo:end -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="The Quiet Board">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .cg-board { padding: 16px 8px; background: var(--board); border-radius: calc(var(--radius) + 4px); }
+    .cg-text { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 16px; }
+    .cg-word { display: inline-flex; align-items: flex-start; gap: 2px; }
+    .cg-cell { display: grid; grid-template-rows: 32px 18px; justify-items: center; align-items: center; width: 25px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; cursor: pointer; touch-action: manipulation; }
+    .cg-cell b { display: grid; place-items: center; width: 100%; height: 32px; border-radius: 6px 6px 2px 2px; border-bottom: 2px solid var(--muted); background: var(--surface); font-size: 1.2rem; font-weight: 700; line-height: 1; }
+    .cg-cell i { font-style: normal; font-size: .85rem; line-height: 1; color: var(--muted); }
+    .cg-cell.fixed b { background: none; }
+    .cg-cell.same b { background: var(--lagoon-soft); color: var(--lagoon-ink); border-color: var(--lagoon); }
+    .cg-cell.same i { color: var(--lagoon-ink); font-weight: 700; }
+    .cg-cell.at b { box-shadow: 0 0 0 2px var(--lagoon); }
+    .cg-cell:disabled { cursor: default; opacity: 1; }
+    .cg-mark { align-self: flex-start; line-height: 32px; font-weight: 700; }
+    .cg-msg { min-height: 3em; margin: 10px 0 4px; text-align: center; color: var(--muted); }
+    .cg-keys { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+    .cg-keys button { flex: 1 1 0; max-width: 40px; min-width: 0; height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    .cg-keys button:active { background: var(--lagoon-soft); }
+    .cg-keys .taken { background: none; color: var(--muted); font-weight: 400; }
+    .cg-keys button:disabled { opacity: .4; cursor: default; }
+  </style>
+</head>
+<body data-game="cryptogram">
+  <main class="wrap">
+    <div class="stats">
+      <span>Letters to find <b id="left">0</b></span>
+      <span>Hints <b id="hints">0</b></span>
+      <span>Solved <b id="solved">0</b></span>
+    </div>
+
+    <div class="stage">
+      <div class="cg-board" data-no-i18n><div class="cg-text" id="text"></div></div>
+      <p class="cg-msg" id="msg" aria-live="polite"></p>
+      <div id="keys" data-no-i18n></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn ghost" id="clear" style="margin-left:0">Clear</button>
+      <button class="btn ghost" id="hint" style="margin-left:0">Hint</button>
+      <button class="btn ghost" id="show" style="margin-left:0">Show answer</button>
+    </div>
+    <div class="controls">
+      <div class="seg" id="level" role="group" aria-label="Difficulty">
+        <button data-value="easy">Easy</button>
+        <button data-value="medium">Medium</button>
+        <button data-value="hard">Hard</button>
+      </div>
+      <button class="btn" id="new">New message</button>
+    </div>
+
+
+
+
+
+    <details class="howto">
+      <summary>How to play</summary>
+      <h3>Goal</h3>
+      <p>A well-known saying is written in a secret code. Work out which letter is which and read it.</p>
+      <h3>How it works</h3>
+      <ul>
+        <li>Every letter has been swapped for another one, the same way all through the message. If X stands for E in one word, it stands for E everywhere.</li>
+        <li>The small letter is the code. Tap a square and choose the letter you think it stands for. It fills in everywhere at once.</li>
+        <li>No letter ever stands for itself, and no two codes stand for the same letter.</li>
+        <li>Easy gives you half of the letters, Medium gives you a quarter, and Hard gives you none.</li>
+        <li>Hint puts one right letter in place. Show answer lets you read the whole message.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>A word of one letter is nearly always A or I.</li>
+        <li>E is the most common letter in English, followed by T, A and O.</li>
+        <li>The most common word of three letters is THE. AND comes next.</li>
+        <li>Look at how words end. ING, ED and ER are common.</li>
+        <li>Double letters are often LL, EE, SS, OO or TT.</li>
+      </ul>
+    </details>
+    <script>try{var g=document.body.dataset.game;if((parseInt(localStorage.getItem("seen-"+g),10)||0)<2)document.querySelector("details.howto").open=true}catch(e){}</script>
+    <section class="history" id="history"><h2>The history of Cryptogram</h2>
+      <p>Swapping letters to hide a message is an old idea. Julius Caesar is said to have done it in his private letters. In the 800s Al-Kindi, a scholar in Baghdad, explained how to break such codes by counting how often each letter appears, and that is still the best way to begin. Around 1840 the American writer Edgar Allan Poe invited newspaper readers to send him messages in code and printed his answers, which helped to make secret writing a popular pastime. Cryptograms have been a regular in puzzle pages ever since.</p>
+    </section>
+  </main>
+  <script src="../../games.js"></script>
+  <script src="../../i18n.js"></script>
+  <script src="../../progress.js"></script>
+  <script src="../../shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

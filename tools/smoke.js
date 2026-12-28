@@ -1159,6 +1159,37 @@
         if (bad.length) throw new Error([...new Set(bad)].join('; '));
         return 'Crossword finished';
       });
+      await playNew('Cryptogram (fair codes at every level, moving a letter, a wrong end, hint, answer and a win)', 'games/cryptogram/', async (d, w) => {
+        const g = w.__cryptogram, bad = [], click = id => d.getElementById(id).click(), told = () => d.getElementById('msg').textContent;
+        const key = c => [...d.querySelectorAll('#keys button')].find(b => b.textContent === c), cells = () => [...d.querySelectorAll('#text .cg-cell')];
+        const choose = c => cells().find(b => b.querySelector('i').textContent === c).click(), wrongs = s => Object.keys(s.code).filter(l => s.saying.includes(l) && s.guess[s.code[l]] !== l);
+        if (g.sayings.length < 100 || new Set(g.sayings).size !== g.sayings.length || g.sayings.some(x => !/^[A-Z ,]+$/.test(x) || x.split(' ').some(y => y.length > 12))) bad.push('the sayings');
+        for (let k = 0; k < 30; k++) { const c = g.cipher(); if (new Set(Object.values(c)).size !== 26 || Object.entries(c).some(([a, b]) => a === b)) bad.push('a code'); }
+        for (const l of ['medium', 'hard', 'easy']) {
+          d.querySelector('#level [data-value="' + l + '"]').click();
+          const s = g.state(), letters = new Set(s.saying.replace(/[^A-Z]/g, '')).size;
+          if (s.level !== l || s.saying.length < g.levels[l].min || s.fixed.length !== Math.round(letters * g.levels[l].given) || cells().length !== s.saying.replace(/[^A-Z]/g, '').length) bad.push('a message of ' + l);
+          if (cells().some(b => b.scrollWidth > b.clientWidth + 1)) bad.push('letters that do not fit');
+        }
+        d.querySelector('#level [data-value="hard"]').click();
+        let s = g.state(), [a, b] = wrongs(s);
+        choose(s.code[a]); key(b).click();
+        if (g.state().guess[s.code[a]] !== b || cells().filter(x => x.querySelector('b').textContent === b).length !== [...s.saying].filter(c => c === a).length) bad.push('filling in every place');
+        choose(s.code[b]); key(b).click();
+        if (g.state().guess[s.code[a]] || g.state().guess[s.code[b]] !== b || !/has moved here/.test(told())) bad.push('moving a letter');
+        choose(s.code[b]); click('clear'); if (g.state().guess[s.code[b]]) bad.push('clear');
+        choose(s.code[a]); click('hint'); if (g.state().guess[s.code[a]] !== a || g.state().hints !== 1 || !key(a).disabled) bad.push('hint');
+        click('show'); if (!g.state().over || cells().map(x => x.querySelector('b').textContent).join('') !== s.saying.replace(/[^A-Z]/g, '') || w.localStorage.getItem('cryptogram-solved')) bad.push('show answer');
+        click('new'); s = g.state();
+        const all = wrongs(s), swap = { [all[0]]: all[1], [all[1]]: all[0] };
+        for (const l of all) { choose(s.code[l]); key(swap[l] || l).click(); }
+        if (g.state().over || !/Not quite yet/.test(told())) bad.push('two letters the wrong way round');
+        for (const l of all.slice(0, 2)) { choose(s.code[l]); key(l).click(); }
+        await sleep(2200);
+        if (!/Message solved.*without a hint/.test(((d.querySelector('.win.show') || {}).textContent || '').replace(/\s+/g, ' ')) || w.localStorage.getItem('cryptogram-solved') !== '1') bad.push('the win');
+        if (bad.length) throw new Error([...new Set(bad)].join('; '));
+        return 'Message solved';
+      });
       await playNew('Maze', 'games/maze/', async (d, w) => {
         d.querySelector('#size [data-value="7"]').click(); await sleep(150);
         const cells = [...d.querySelectorAll('.mc')], N = 7;

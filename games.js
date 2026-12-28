@@ -66,6 +66,7 @@ var GAMES = [
   { id: 'anagrams', sec: 'words', kids: true, name: 'Anagrams', origin: 'Ancient Greece', icon: 'TAC', blurb: 'Unmix the letters to find the word.' },
   { id: 'letter-crossword', sec: 'words', kids: true, name: 'Letter Crossword', origin: 'USA, 1913', icon: '╬', blurb: 'Fill a crossword from a few letters.' },
   { id: 'letter-wheel', sec: 'words', kids: true, name: 'Letter Wheel', origin: 'Newspapers, 1900s', icon: 'A◯', blurb: 'Make words around the middle letter.' },
+  { id: 'cryptogram', sec: 'words', name: 'Cryptogram', origin: 'USA, 1840', icon: 'X=E', blurb: 'Crack the code and read the saying.' },
   { id: 'word-search', sec: 'words', kids: true, name: 'Word Search', origin: 'USA, 1968', icon: 'ABC', blurb: 'Find the hidden words in the grid.' },
 ];
 
@@ -104,6 +105,7 @@ var LEVELS = {
   'one-stroke': ['stroke-level', 'stroke-best-', '#level'],
   'next-in-line': ['nextline-level', null, '#level'],
   'colour-word': ['colourword-level', null, '#level'],
+  'cryptogram': ['cryptogram-level', null, '#level'],
   'letter-crossword': ['lettercross-n', null, '#size'],
   'letter-wheel': ['wheel-n', null, '#size'],
   'anagrams': ['anagrams-n', null, '#size'],

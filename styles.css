@@ -1478,6 +1478,7 @@ body[data-game="digit-span"] .stage { min-height: 148px; }
 body[data-game="odd-one-out"] .stage { min-height: 259px; }
 body[data-game="colour-word"] .stage { min-height: 133px; }
 body[data-game="word-search"] .stage { min-height: 259px; }
+body[data-game="cryptogram"] .stage { min-height: 420px; }
 body[data-game="letter-crossword"] .stage { min-height: 520px; }
 body[data-game="letter-wheel"] .stage { min-height: 540px; }
 body[data-game="anagrams"] .stage { min-height: 280px; }
@@ -1509,3 +1510,6 @@ button.drawer-account { width: 100%; font: inherit; font-weight: 500; text-align
 .account-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .account-acts .btn { margin: 0; }
 .account-note { min-height: 1.4em; color: var(--muted); }
+
+/* Very narrow phones: long one-word names (Cryptogram, Tchoukaillon) must not run under the round buttons. */
+@media (max-width: 345px) { body[data-game] header.top { gap: 5px; } body[data-game] header.top h1 { font-size: 1.1rem; } }

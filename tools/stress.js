@@ -359,6 +359,9 @@ const KIDS = GAMES.filter(g => g.kids).length, ALL = GAMES.length, third = x => 
           const p = await open(`games/${g.id}/`, { width, height: width < 700 ? 760 : 900, wait: 300 });
           const issues = [];
           const ov = wide(p.d, p.w); if (ov.length) issues.push('overflow ' + ov.join(' '));
+          // The game's name must not run under the round buttons beside it.
+          const h1 = p.d.querySelector('header.top h1'), heart = p.d.querySelector('header.top .fav-btn');
+          if (h1 && heart) { const r = p.d.createRange(); r.selectNodeContents(h1); if (r.getBoundingClientRect().right > heart.getBoundingClientRect().left + 1) issues.push('the title runs under a button'); }
           if (p.d.documentElement.scrollWidth > width + 1) issues.push(`page is ${p.d.documentElement.scrollWidth}px wide`);
           const un = unnamed(p.d); if (un.length) issues.push('unnamed ' + un.join(' '));
           const small = [...p.d.querySelectorAll('header.top button, header.top a.btn')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.width < 36 || r.height < 36); });
