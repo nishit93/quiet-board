@@ -1511,5 +1511,10 @@ button.drawer-account { width: 100%; font: inherit; font-weight: 500; text-align
 .account-acts .btn { margin: 0; }
 .account-note { min-height: 1.4em; color: var(--muted); }
 
-/* Very narrow phones: long one-word names (Cryptogram, Tchoukaillon) must not run under the round buttons. */
-@media (max-width: 345px) { body[data-game] header.top { gap: 5px; } body[data-game] header.top h1 { font-size: 1.1rem; } }
+/* Phones: a game's name shrinks to the space beside the round buttons, so that long ones (Cryptogram, Tchoukaillon) never run under
+   them. The widest single word is 6.15 letter sizes wide, which is 16 percent of the space for each. */
+@media (max-width: 420px) {
+  body[data-game] header.top { gap: 6px; }
+  body[data-game] header.top .title { container-type: inline-size; }
+  body[data-game] header.top h1 { font-size: 1.1rem; font-size: clamp(.8rem, 16cqw, 1.4rem); }
+}
