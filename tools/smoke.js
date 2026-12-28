@@ -899,6 +899,39 @@
         try { const g = await open(path, 500); const text = await fn(g.d, g.w); check('New games', name + ' can be played to the end', text, text || 'no result'); g.close(); }
         catch (err) { check('New games', name + ' can be played to the end', false, err.message); }
       };
+      await playNew('Drop and Merge (a chain of joins, a triple, undo, a full column, the goal and the end)', 'games/drop-and-merge/', async (d, w) => {
+        const g = w.__dropMerge, col = i => d.querySelectorAll('.dm-col')[i].click(), at = () => JSON.stringify(g.state().cols);
+        const bad = [];
+        g.load({ cols: [[], [], [32, 16, 8, 4], [], []], now: 4, next: 2 }); col(2);
+        if (at() !== '[[],[],[64],[],[]]' || g.state().score !== 8 + 16 + 32 + 64) bad.push('chain ' + at() + ' ' + g.state().score);
+        d.getElementById('undo').click();
+        if (at() !== '[[],[],[32,16,8,4],[],[]]' || g.state().now !== 4 || g.state().score !== 0) bad.push('undo ' + at());
+        g.load({ cols: [[8], [], [8], [], []], now: 8, next: 2 }); col(1);
+        if (at() !== '[[],[32],[],[],[]]') bad.push('triple ' + at());
+        g.load({ cols: [[2, 4, 2], [2, 8], [], [], []], now: 8, next: 2 }); col(1);   // 8 on 8 makes 16, nothing else moves
+        if (at() !== '[[2,4,2],[2,16],[],[],[]]') bad.push('no false joins ' + at());
+        const full = [2, 4, 8, 16, 32, 64, 128];
+        g.load({ cols: [full.slice(), [], [], [], []], now: 2, next: 2 }); col(0);
+        if (g.state().cols[0].length !== 7 || g.state().now !== 2) bad.push('a full column took a tile that does not match');
+        g.load({ cols: [full.slice(), [], [], [], []], now: 128, next: 2 }); col(0);
+        if (at() !== '[[2,4,8,16,32,64,256],[],[],[],[]]') bad.push('full column ' + at());
+        const a = [4, 8, 4, 8, 4, 8, 4], b = [16, 32, 16, 32, 16, 32, 16];
+        g.load({ cols: [a.slice(), b.slice(), a.slice(), b.slice(), a.slice(0, 6)], now: 64, next: 2 }); col(4); await sleep(1500);
+        if (!g.state().over || !/No room left/.test(d.querySelector('.win.show').textContent)) bad.push('the end was not noticed');
+        // Hundreds of random drops: the board never holds two equal touching tiles, never overflows and never holds an odd value.
+        for (let game = 0; game < 30; game++) {
+          d.getElementById('new').click();
+          for (let k = 0; k < 400 && !g.state().over; k++) {
+            col(Math.floor(Math.random() * 5));
+            const c = g.state().cols;
+            for (let x = 0; x < 5; x++) for (let y = 0; y < c[x].length; y++) if (y > 6 || !Number.isInteger(Math.log2(c[x][y])) || c[x][y] === c[x][y + 1] || (c[x + 1] && c[x][y] === c[x + 1][y])) { bad.push('bad board ' + JSON.stringify(c)); k = 1e9; game = 1e9; x = 9; break; }
+          }
+        }
+        g.load({ cols: [[512, 256], [], [], [], []], now: 256, next: 2 }); col(0); await sleep(1600);
+        if (!/You made 1024/.test((d.querySelector('.win.show') || { textContent: '' }).textContent)) bad.push('the goal was not celebrated');
+        if (bad.length) throw new Error(bad.join('; '));
+        return +w.localStorage.getItem('dropmerge-best') > 0 ? 'Played' : '';
+      });
       await playNew('Maze', 'games/maze/', async (d, w) => {
         d.querySelector('#size [data-value="7"]').click(); await sleep(150);
         const cells = [...d.querySelectorAll('.mc')], N = 7;

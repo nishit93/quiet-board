@@ -43,6 +43,9 @@
       'Face-down card': 'उलटा पत्ता', 'Face-down': 'उलटा', 'Delete': 'मिटाएँ', 'Backspace': 'मिटाएँ',
 
       // ---- messages while playing
+      'Drop': 'गिराइए', 'No room left': 'अब जगह नहीं बची',
+      'Tap a column to drop your number there.': 'कोई कॉलम दबाइए, आपका नंबर वहाँ गिर जाएगा।',
+      'Equal numbers that touch join into one twice as big. Keep going until the board is full.': 'छूने वाले एक जैसे नंबर जुड़कर दोगुने हो जाते हैं। बोर्ड भरने तक खेलते रहिए।',
       'You made 2048': 'आपने 2048 बना लिया', 'No moves left': 'अब कोई चाल नहीं बची',
       'All in one pile': 'सब एक ढेर में', 'The whole deck folded into one pile. Very rare.': 'पूरी गड्डी एक ढेर में तह हो गई। ऐसा बहुत कम होता है।',
       'Two places fit. Tap the one you want.': 'दो जगहें बैठती हैं। जो चाहिए वह दबाइए।',
@@ -233,6 +236,7 @@
       [/^(\d+) piles? left$/, '$1 ढेर बचे'],
       [/^Score (\d+)$/, 'स्कोर $1'],
       [/^Score (\d+)\. Keep going for a higher score\?$/, 'स्कोर $1। और ज़्यादा स्कोर के लिए आगे खेलें?'],
+      [/^You made (256|1024)$/, 'आपने $1 बना लिया'], [/^Column (\d)$/, 'कॉलम $1'],
       [/^Final score (\d+)\.$/, 'आख़िरी स्कोर $1।'],
       [/^(\d+) moves, the fewest possible\.$/, '$1 चालें, यानी जितनी कम हो सकती थीं।'],
       [/^(\d+) moves\. The fewest possible is (\d+)\.$/, '$1 चालें। कम से कम $2 में हो सकता था।'],

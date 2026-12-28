@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Drop and Merge: free to play, rules and history · The Quiet Board</title>
+  <meta name="theme-color" content="#F6F4EF">
+  <script>try{var t=localStorage.getItem('mg-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <!-- seo:start -->
+  <meta name="description" content="Drop and Merge (Puzzle classic, 2010s): Drop numbers and join the equal ones. Free to play online, no sign-up, with rules and history.">
+  <link rel="canonical" href="https://quietboard.org/games/drop-and-merge/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Quiet Board">
+  <meta property="og:title" content="Drop and Merge · The Quiet Board">
+  <meta property="og:description" content="Drop and Merge (Puzzle classic, 2010s): Drop numbers and join the equal ones. Free to play online, no sign-up, with rules and history.">
+  <meta property="og:url" content="https://quietboard.org/games/drop-and-merge/">
+  <meta property="og:image" content="https://quietboard.org/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Drop and Merge","url":"https://quietboard.org/games/drop-and-merge/","description":"Drop numbers and join the equal ones. This game brings together two older ideas.","genre":["Puzzle","Sliding & shapes"],"applicationCategory":"Game","gamePlatform":"Web browser","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"image":"https://quietboard.org/icon-512.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"The Quiet Board","url":"https://quietboard.org/"},"audience":{"@type":"PeopleAudience","suggestedMinAge":6}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Quiet Board","item":"https://quietboard.org/"},{"@type":"ListItem","position":2,"name":"Sliding & shapes","item":"https://quietboard.org/#moves"},{"@type":"ListItem","position":3,"name":"Drop and Merge","item":"https://quietboard.org/games/drop-and-merge/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you play Drop and Merge?","acceptedAnswer":{"@type":"Answer","text":"Drop numbers into columns and join equal ones to make bigger numbers. See how high you can score before the board fills up. Tap a column and your number drops onto the top of it. On a keyboard, press 1 to 5. When two equal numbers touch, side by side or one above the other, they join into one number twice as big: 4 and 4 make 8. If your number touches two equal numbers at once, all three join and the result is four times as big. After a join, the tiles above fall down. That can set off more joins, one after another. You can always see which number comes next. There is no timer, so take as…"}},{"@type":"Question","name":"Where does Drop and Merge come from?","acceptedAnswer":{"@type":"Answer","text":"This game brings together two older ideas. Pieces that fall and stack up became famous with Tetris, made in Moscow in 1984. Numbers that double when they meet became famous with 2048, made in Italy in 2014. Games that mix the two appeared on phones in the years that followed."}},{"@type":"Question","name":"Is Drop and Merge free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drop and Merge on The Quiet Board is free, works in any browser on a phone or computer, needs no account and keeps your best scores on your device."}}]}]}</script>
+  <!-- seo:end -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="The Quiet Board">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .dm-tray { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 12px; color: var(--muted); }
+    .dm-tray b { display: grid; place-items: center; border-radius: 12px; font-weight: 700; line-height: 1; }
+    #now { width: 60px; height: 52px; font-size: 1.6rem; color: var(--text); }
+    #next { width: 42px; height: 38px; font-size: 1.05rem; color: var(--text); }
+    #now.big { font-size: 1.35rem; } #next.big { font-size: .9rem; }
+    .dm-board {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      background: var(--board);
+      border-radius: calc(var(--radius) + 4px);
+      padding: 8px;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .dm-col { display: grid; gap: 6px; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+    .dm-sq {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 6 / 5;
+      min-width: 0;
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--muted) 9%, var(--board));
+      font-weight: 700;
+      font-size: clamp(1.15rem, 6vw, 1.7rem);
+      line-height: 1;
+    }
+    .dm-sq.big { font-size: clamp(1rem, 5vw, 1.4rem); }
+    .dm-sq.huge { font-size: clamp(.82rem, 3.9vw, 1.1rem); }
+    .dm-col:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+    @media (hover: hover) { .dm-col:hover .dm-sq { filter: brightness(.97); } }
+    .dm-sq.pop { animation: dm-pop .17s ease; }
+    .dm-col.no { animation: dm-no .25s ease; }
+    @keyframes dm-pop { from { transform: scale(.82); } 60% { transform: scale(1.07); } }
+    @keyframes dm-no { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+    @media (prefers-reduced-motion: reduce) { .dm-sq.pop, .dm-col.no { animation: none; } }
+  </style>
+</head>
+<body data-game="drop-and-merge">
+  <main class="wrap">
+    <div class="stats">
+      <span>Score <b id="score">0</b></span>
+      <span>Best <b id="best">0</b></span>
+    </div>
+
+    <div class="stage">
+      <div class="dm-tray"><span>Drop</span><b id="now"></b><span>Next</span><b id="next"></b></div>
+      <div class="dm-board" id="board"></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn ghost" id="undo" style="margin-left:0">Undo</button>
+      <button class="btn" id="new">New game</button>
+    </div>
+
+    <details class="howto">
+      <summary>How to play</summary>
+      <h3>Goal</h3>
+      <p>Drop numbers into columns and join equal ones to make bigger numbers. See how high you can score before the board fills up.</p>
+      <h3>How it works</h3>
+      <ul>
+        <li>Tap a column and your number drops onto the top of it. On a keyboard, press 1 to 5.</li>
+        <li>When two equal numbers touch, side by side or one above the other, they join into one number twice as big: 4 and 4 make 8.</li>
+        <li>If your number touches two equal numbers at once, all three join and the result is four times as big.</li>
+        <li>After a join, the tiles above fall down. That can set off more joins, one after another.</li>
+        <li>You can always see which number comes next. There is no timer, so take as long as you like.</li>
+        <li>Each join adds the new number to your score. Undo takes back your last drop.</li>
+        <li>A full column can still take a number that is equal to its top tile. The game ends when your number has nowhere to go.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>Stack from big at the bottom to small at the top, such as 32, 16, 8, 4. One more 4 then joins the whole stack.</li>
+        <li>Try not to put a big number on top of a small one. The small one gets stuck.</li>
+        <li>Keep one column low, so there is always room for a number that does not fit anywhere yet.</li>
+        <li>Look at the next number before you drop this one. Two drops can work together.</li>
+      </ul>
+    </details>
+    <script>try{var g=document.body.dataset.game;if((parseInt(localStorage.getItem("seen-"+g),10)||0)<2)document.querySelector("details.howto").open=true}catch(e){}</script>
+    <section class="history" id="history"><h2>The history of Drop and Merge</h2>
+      <p>This game brings together two older ideas. Pieces that fall and stack up became famous with Tetris, made in Moscow in 1984. Numbers that double when they meet became famous with 2048, made in Italy in 2014. Games that mix the two appeared on phones in the years that followed.</p>
+    </section>
+  </main>
+  <script src="../../games.js"></script>
+  <script src="../../i18n.js"></script>
+  <script src="../../progress.js"></script>
+  <script src="../../shell.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

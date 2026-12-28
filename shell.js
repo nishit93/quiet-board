@@ -548,7 +548,7 @@
     document.head.append(s);
   }
   // A player who already has scores for this game has plainly learned it.
-  const OLD_SCORE_KEYS = { '2048': ['2048-best'], 'peg-solitaire': ['pegs-best'], 'recall': ['sequence-best'], 'grid-recall': ['recall-grid-best'], 'digit-span': ['span-best-forward', 'span-best-backward'], 'eight-queens': ['queens-found-5', 'queens-found-6', 'queens-found-8'] };
+  const OLD_SCORE_KEYS = { '2048': ['2048-best'], 'drop-and-merge': ['dropmerge-best'], 'peg-solitaire': ['pegs-best'], 'recall': ['sequence-best'], 'grid-recall': ['recall-grid-best'], 'digit-span': ['span-best-forward', 'span-best-backward'], 'eight-queens': ['queens-found-5', 'queens-found-6', 'queens-found-8'] };
   const tutorialDone = () => {
     if (store.get(`tut-done-${game.id}`) === '1' || wonLevels().length) return true;
     if ((OLD_SCORE_KEYS[game.id] || []).some(k => store.get(k) != null)) return true;
@@ -731,6 +731,7 @@
       warehouse: C => r(38, 38, 84, 84, 'O', C, 10) + ln('M38 38l84 84M122 38L38 122', C, 4) + c(124, 124, 9, 'D', C),
       pentominoes: C => r(38, 34, 40, 40, 'D', C, 8) + r(82, 34, 40, 40, 'D', C, 8) + r(38, 78, 40, 40, 'D', C, 8) + r(82, 78, 40, 40, 'L', C, 8),
       'peg-solitaire': C => [[80, 42], [58, 80], [102, 80], [80, 118], [80, 80]].map(([x, y], i) => c(x, y, 16, i === 4 ? 'O' : 'D', C)).join(''),
+      'drop-and-merge': C => r(34, 96, 32, 32, 'D', C, 8) + r(70, 96, 32, 32, 'M', C, 8) + r(106, 96, 22, 32, 'L', C, 8) + r(34, 60, 32, 32, 'M', C, 8) + r(70, 26, 32, 32, 'W', C, 8) + ln('M86 66v20M78 79l8 8 8-8', C, 4),
       2048: C => r(34, 34, 44, 44, 'D', C, 9) + r(82, 34, 44, 44, 'M', C, 9) + r(34, 82, 44, 44, 'L', C, 9) + r(82, 82, 44, 44, 'O', C, 9),
       memory: C => r(34, 34, 40, 52, 'D', C, 9) + r(86, 34, 40, 52, 'O', C, 9) + r(86, 94, 40, 40, 'D', C, 9),
       recall: C => p('M76 76V34a42 42 0 0 0-42 42z', 'D', C) + p('M84 76V34a42 42 0 0 1 42 42z', 'M', C) + p('M76 84v42a42 42 0 0 1-42-42z', 'L', C) + p('M84 84v42a42 42 0 0 0 42-42z', 'O', C),

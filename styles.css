@@ -1437,6 +1437,7 @@ body.focus .howto, body.focus .more, body.focus .history, body.focus .kidbar { o
 /* Layout stability: the header and the board are built by scripts, so their space is held until they arrive (about 80% of the real size). */
 body[data-game] main.wrap:not(:has(> header.top))::before { content: ""; display: block; height: 73px; }
 body[data-game="2048"] .stage { min-height: 259px; }
+body[data-game="drop-and-merge"] .stage { min-height: 400px; }
 body[data-game="sudoku"] .stage { min-height: 259px; }
 body[data-game="nonogram"] .stage { min-height: 262px; }
 body[data-game="binary"] .stage { min-height: 259px; }

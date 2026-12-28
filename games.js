@@ -47,6 +47,7 @@ var GAMES = [
   { id: 'pentominoes', sec: 'moves', name: 'Pentominoes', origin: 'England & USA, 1900s', icon: '⧉', blurb: 'Fit twelve shapes into a box.' },
   { id: 'peg-solitaire', sec: 'moves', name: 'Peg Solitaire', origin: 'France, 1697', icon: '⁘', blurb: 'Jump pegs until one is left.' },
   { id: '2048', sec: 'moves', name: '2048', origin: 'Italy, 2014', icon: '2048', blurb: 'Merge tiles to reach 2048.' },
+  { id: 'drop-and-merge', sec: 'moves', kids: true, name: 'Drop and Merge', origin: 'Puzzle classic, 2010s', icon: '4↓', blurb: 'Drop numbers and join the equal ones.' },
 
   // Memory & focus
   { id: 'memory', sec: 'memory', kids: true, name: 'Shinkei-suijaku', origin: 'Japan', icon: '◇◇', blurb: 'The memory game: find the pairs.' },
@@ -103,6 +104,7 @@ var AGES = {
   'bulls-and-cows': [8, 11], 'magic-square': [8, 11], 'make-24': [8, 11], 'number-pyramid': [7, 11], 'water-jugs': [9, 11],
   '15-puzzle': [6, 11], 'hanoi': [6, 11], 'huarong-dao': [8, 11], 'traffic-jam': [6, 11],
   'memory': [4, 8], 'recall': [5, 9], 'schulte-table': [7, 11], 'grid-recall': [6, 10], 'digit-span': [8, 11],
+  'drop-and-merge': [7, 11],
   'one-stroke': [7, 11], 'next-in-line': [8, 11], 'maze': [6, 11], 'odd-one-out': [5, 9], 'colour-word': [8, 11], 'word-search': [7, 11],
 };
 GAMES.forEach(function (g) { if (g.kids) g.ages = AGES[g.id] || [6, 11]; });

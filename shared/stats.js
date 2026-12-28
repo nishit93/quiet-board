@@ -36,6 +36,7 @@
     'memory': { prefix: 'memory-best-', kind: 'turns', lv: unit('cards') },
     'knights-tour': { prefix: 'knight-best-', kind: 'squares', lv: grid },
     '2048': { key: '2048-best', kind: 'score' },
+    'drop-and-merge': { key: 'dropmerge-best', kind: 'score' },
     'recall': { key: 'sequence-best', kind: 'pattern' },
     'grid-recall': { key: 'recall-grid-best', kind: 'level' },
     'digit-span': { prefix: 'span-best-', kind: 'digits', lv: names({ forward: 'Forward', backward: 'Backward' }), order: ['forward', 'backward'] },
