@@ -1,21 +1,11 @@
 // Optional Google sign-in, to carry progress across devices (loaded by shell.js when its menu row is pressed).
 // Nobody has to sign in: guests, the progress code and playing offline all work without it. It is never offered in Kid mode or in a game
-// opened from the Kids section, and an age question comes first, as Google Play asks of apps that children also use. The question does not
-// say which answer is needed, the year is not kept, and only the outcome is remembered (on this device).
+// opened from the Kids section. Everything is on one screen: a tick box confirms the player is 18 or older, and until it is ticked the
+// button does nothing and nothing is loaded from Google. The tick is not stored or sent anywhere.
 (() => {
-  const ADULT = 18, AGAIN = 30 * 86_400_000;   // years; how long a "not yet" answer stands
   const root = new URL('..', document.currentScript.src).href;
-  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
-  const set = (k, v) => { try { localStorage.setItem(k, v); } catch { /* asked again next time */ } };
   const native = () => { const c = window.Capacitor; return c && typeof c.nativePromise === 'function' && c.isNativePlatform && c.isNativePlatform() ? c : null; };
   const P = () => window.MGProgress;
-
-  // 'ok', 'no' or '' (not asked yet, or long enough ago to ask again)
-  function gate() {
-    const [answer, t] = (get('mg-agegate') || '').split(':');
-    if (answer === 'ok') return 'ok';
-    return answer === 'no' && Date.now() - Number(t) < AGAIN ? 'no' : '';
-  }
 
   let wrap = null;
   function close() {
@@ -47,25 +37,6 @@
   }
   const note = text => { const n = wrap && wrap.querySelector('.account-note'); if (n) n.textContent = text; };
 
-  function askAge() {
-    const sheet = screen('Before you sign in', '<form class="sheet-new"><label>What year were you born?<input inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Year"></label><button class="btn" type="submit">Continue</button></form>');
-    const input = sheet.querySelector('input');
-    sheet.querySelector('form').addEventListener('submit', e => {
-      e.preventDefault();
-      const year = Number(input.value), now = new Date().getFullYear();
-      if (!/^\d{4}$/.test(input.value.trim()) || year < now - 120 || year > now) { note('Please enter a year, for example 1990.'); return; }
-      // Only the year is asked, so someone who may still be a year short counts as not old enough.
-      const ok = now - year > ADULT;
-      set('mg-agegate', (ok ? 'ok:' : 'no:') + Date.now());
-      if (ok) signIn(); else notNow();
-    });
-    input.focus();
-  }
-
-  function notNow() {
-    screen('Sign-in is not available', '<p class="sheet-sub">You can keep playing as you do now. Your progress is saved on this device, and a progress code can move it to another one. You will find the code on the Progress page.</p>');
-  }
-
   function loadGoogle() {
     if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
     return new Promise((ok, fail) => {
@@ -77,29 +48,38 @@
     });
   }
 
-  async function signIn() {
-    const sheet = screen('Sign in with Google', `<p class="sheet-sub">Your progress will follow you to any device where you sign in. We keep a scrambled code for your account, not your name, email or photo.</p><div class="account-google"></div><p class="account-link"><a href="${root}privacy/index.html">Privacy policy</a></p>`);
-    const spot = sheet.querySelector('.account-google'), app = native();
-    if (app) {
-      const b = Object.assign(document.createElement('button'), { className: 'btn', type: 'button', textContent: 'Continue with Google' });
-      b.addEventListener('click', async () => {
-        b.disabled = true;
-        note('');
-        try { finish((await app.nativePromise('GoogleSignIn', 'signIn', { clientId: MG_CONFIG.google })).credential); }
-        catch (err) { if (!/cancel/i.test((err && (err.code || err.message)) || '')) note('Google sign-in did not open. Check your connection and try again.'); }
-        b.disabled = false;
-      });
-      spot.append(b);
-      return;
-    }
-    note('Loading…');
-    try {
-      await loadGoogle();
-      if (!spot.isConnected) return;
-      google.accounts.id.initialize({ client_id: MG_CONFIG.google, callback: r => finish(r.credential), auto_select: false });
-      google.accounts.id.renderButton(spot, { type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill', width: 260, locale: window.MGLang ? MGLang.code : 'en' });
+  function signIn() {
+    const sheet = screen('Sign in with Google', `<p class="sheet-sub">Your progress will follow you to any device where you sign in. We keep a scrambled code for your account, not your name, email or photo.</p><label class="sheet-row account-age"><input type="checkbox"><span>I am 18 or older</span></label><div class="account-google"></div><p class="account-link"><a href="${root}privacy/index.html">Privacy policy</a></p>`);
+    const spot = sheet.querySelector('.account-google'), box = sheet.querySelector('.account-age input'), app = native();
+    const b = Object.assign(document.createElement('button'), { className: 'btn', type: 'button', textContent: 'Continue with Google', disabled: true });
+    spot.append(b);
+    b.addEventListener('click', async () => {
+      if (!app || !box.checked) return;
+      b.disabled = true;
       note('');
-    } catch { note('Google sign-in did not open. Check your connection and try again.'); }
+      try { finish((await app.nativePromise('GoogleSignIn', 'signIn', { clientId: MG_CONFIG.google })).credential); }
+      catch (err) { if (!/cancel/i.test((err && (err.code || err.message)) || '')) note('Google sign-in did not open. Check your connection and try again.'); }
+      b.disabled = !box.checked;
+    });
+    // On the web Google draws its own button. It takes the place of ours while the box is ticked.
+    let google_ = null, loading = false;
+    box.addEventListener('change', async () => {
+      if (app) { b.disabled = !box.checked; return; }
+      if (box.checked && !google_ && !loading) {
+        loading = true;
+        note('Loading…');
+        try {
+          await loadGoogle();
+          google.accounts.id.initialize({ client_id: MG_CONFIG.google, callback: r => { if (box.checked) finish(r.credential); }, auto_select: false });
+          google_ = document.createElement('div');
+          spot.append(google_);
+          google.accounts.id.renderButton(google_, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 260, locale: window.MGLang ? MGLang.code : 'en' });
+          note('');
+        } catch { google_ = null; box.checked = false; note('Google sign-in did not open. Check your connection and try again.'); }
+        loading = false;
+      }
+      if (google_) { google_.hidden = !box.checked; b.hidden = box.checked; }
+    });
   }
 
   async function finish(credential) {
@@ -125,9 +105,7 @@
 
   window.MGAccount = {
     open() {
-      if (P().signedIn()) return account();
-      const g = gate();
-      return g === 'ok' ? signIn() : g === 'no' ? notNow() : askAge();
+      return P().signedIn() ? account() : signIn();
     },
   };
 })();

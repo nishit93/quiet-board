@@ -552,19 +552,12 @@
       check('Sign-in', 'is not offered in a game opened from the Kids section', !row(g)); g.close();
       g = await open('games/hanoi/', 300);
       check('Sign-in', 'is offered in the menu otherwise, and nothing opens by itself', !!row(g) && !sheet(g) && !g.d.querySelector('script[src*="google"]'));
-      const year = new Date().getFullYear(), answer = v => { sheet(g).querySelector('input').value = v; sheet(g).querySelector('form').requestSubmit(); };
       await signIn(g);
-      check('Sign-in', 'asks for the year of birth first, without saying which answer is needed', !!sheet(g).querySelector('input') && !/18|adult|old enough/i.test(sheet(g).textContent));
-      answer('abc');
-      check('Sign-in', 'an answer that is not a year is asked again', !!sheet(g).querySelector('input') && w_note(g) !== '');
-      answer(String(year - 18));
-      check('Sign-in', 'someone who may be under 18 is not offered Google, and only the outcome is remembered', !sheet(g).querySelector('.account-google') && /^no:\d+$/.test(g.w.localStorage.getItem('mg-agegate')) && !g.d.querySelector('script[src*="google"]'));
-      sheet(g).querySelector('.sheet-done').click(); await sleep(350);
-      await signIn(g);
-      check('Sign-in', 'trying again with another year is not possible straight away', !sheet(g).querySelector('input') && !sheet(g).querySelector('.account-google'));
+      const tick = g => { const b = sheet(g).querySelector('.account-age input'); b.click(); return b; };
+      check('Sign-in', 'is all on one screen, and without the 18+ tick the button is off and nothing is loaded from Google', !!sheet(g).querySelector('.account-age input') && !sheet(g).querySelector('.account-age input').checked && sheet(g).querySelector('.account-google button').disabled && !g.d.querySelector('script[src*="google"]'));
       g.close();
 
-      seed({ 'mg-agegate': 'ok:1', 'hanoi-best-5': '40' });
+      seed({ 'hanoi-best-5': '40' });
       g = await open('games/hanoi/', 300);
       const calls = [], real = g.w.fetch, id = 'a'.repeat(32), token = 'B'.repeat(43);
       let gone = false;
@@ -581,7 +574,10 @@
       // Google's own button script is replaced, so the test never talks to Google.
       let callback = null;
       g.w.google = { accounts: { id: { initialize: o => { callback = o.callback; }, renderButton: el => { el.textContent = 'G'; } } } };
-      await signIn(g); await until(() => callback, 3000);
+      await signIn(g); const box = tick(g); await until(() => callback, 3000);
+      const shown = sheet(g).querySelector('.account-google button').hidden; tick(g);
+      check('Sign-in', 'taking the tick away takes Google\'s button away too', shown && !box.checked && !sheet(g).querySelector('.account-google button').hidden && sheet(g).querySelector('.account-google button').disabled);
+      tick(g);
       check('Sign-in', 'an adult gets the Google button and a link to the privacy policy', !!callback && /privacy/.test((sheet(g).querySelector('a') || {}).href || ''));
       callback({ credential: 'bad' });
       check('Sign-in', 'a refused sign-in says so and changes nothing', await until(() => /Could not sign you in/.test(w_note(g)), 5000) && !g.w.MGProgress.signedIn());

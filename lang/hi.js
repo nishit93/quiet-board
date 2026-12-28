@@ -128,9 +128,7 @@
       'Backup and sync': 'बैकअप और सिंक',
       // Google sign-in (optional)
       'Sign in with Google': 'Google से साइन इन करें', 'Keep your progress on all your devices': 'अपनी प्रगति हर फ़ोन और कंप्यूटर पर रखें', 'Your account': 'आपका खाता', 'Signed in': 'साइन इन है',
-      'Before you sign in': 'साइन इन से पहले', 'What year were you born?': 'आपका जन्म किस साल हुआ था?', 'Year': 'साल', 'Continue': 'आगे बढ़ें', 'Close': 'बंद करें',
-      'Please enter a year, for example 1990.': 'कृपया साल लिखिए, जैसे 1990।', 'Sign-in is not available': 'साइन इन उपलब्ध नहीं है',
-      'You can keep playing as you do now. Your progress is saved on this device, and a progress code can move it to another one. You will find the code on the Progress page.': 'आप पहले की तरह खेलते रह सकते हैं। आपकी प्रगति इसी फ़ोन पर सुरक्षित है, और प्रोग्रेस कोड से इसे दूसरे फ़ोन पर ले जा सकते हैं। कोड प्रगति वाले पेज पर मिलेगा।',
+      'I am 18 or older': 'मेरी उम्र 18 साल या उससे ज़्यादा है', 'Close': 'बंद करें',
       'Your progress will follow you to any device where you sign in. We keep a scrambled code for your account, not your name, email or photo.': 'आप जहाँ भी साइन इन करेंगे, आपकी प्रगति वहाँ मिल जाएगी। हम आपके खाते का सिर्फ़ एक उलझाया हुआ कोड रखते हैं, आपका नाम, ईमेल या फ़ोटो नहीं।',
       'Continue with Google': 'Google के साथ आगे बढ़ें', 'Loading…': 'खुल रहा है…', 'Signing in…': 'साइन इन हो रहा है…', 'Google sign-in did not open. Check your connection and try again.': 'Google साइन इन नहीं खुला। इंटरनेट देखकर फिर कोशिश कीजिए।',
       'You are signed in. Progress from your devices is now combined.': 'साइन इन हो गया। अब आपके सभी फ़ोन की प्रगति एक साथ है।', 'You are offline. Try again when you are connected.': 'इंटरनेट नहीं है। जुड़ने पर फिर कोशिश कीजिए।', 'Could not sign you in just now. Please try again.': 'अभी साइन इन नहीं हो पाया। कृपया फिर कोशिश कीजिए।',
