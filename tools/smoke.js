@@ -24,6 +24,7 @@
   // Real syncing is tested only against a server we are allowed to talk to: the one named in ?api=, or the live site's own.
   const apiUnderTest = params.has('nosync') ? '' : (params.get('api') || (location.origin === 'https://quietboard.org' ? MG_CONFIG.api : ''));   // ?nosync=1 skips the real-server checks (the server allows only 10 new players an hour from one place)
   let testCode = '';
+  const w_note = g => ((g.d.querySelector('.account-note') || {}).textContent || '').trim();   // the message line of the sign-in sheet
 
   // Saved data as it looked before progress tracking existed, and with damaged records.
   const LEGACY = {
@@ -537,6 +538,63 @@
       const b = await open('games/peg-solitaire/', 500);
       check('Inside a game', 'it is all still there after reopening', b.w.MGProgress.isFav('peg-solitaire') && b.d.querySelector('.fav-btn').getAttribute('aria-pressed') === 'true');
       b.close();
+    }
+
+    // Optional Google sign-in, with Google and the server played by the test.
+    if (!lenient) {
+      const row = g => g.d.querySelector('.drawer-account'), sheet = g => g.d.querySelector('.sheet-wrap.account .sheet');
+      const signIn = async g => { row(g).click(); await until(() => sheet(g), 5000); };
+      seed({ 'mg-kidmode': 'on' });
+      let g = await open('games/hanoi/', 300);
+      check('Sign-in', 'is not offered in Kid mode', !row(g)); g.close();
+      seed({});
+      g = await open('games/hanoi/?kids', 300);
+      check('Sign-in', 'is not offered in a game opened from the Kids section', !row(g)); g.close();
+      g = await open('games/hanoi/', 300);
+      check('Sign-in', 'is offered in the menu otherwise, and nothing opens by itself', !!row(g) && !sheet(g) && !g.d.querySelector('script[src*="google"]'));
+      const year = new Date().getFullYear(), answer = v => { sheet(g).querySelector('input').value = v; sheet(g).querySelector('form').requestSubmit(); };
+      await signIn(g);
+      check('Sign-in', 'asks for the year of birth first, without saying which answer is needed', !!sheet(g).querySelector('input') && !/18|adult|old enough/i.test(sheet(g).textContent));
+      answer('abc');
+      check('Sign-in', 'an answer that is not a year is asked again', !!sheet(g).querySelector('input') && w_note(g) !== '');
+      answer(String(year - 18));
+      check('Sign-in', 'someone who may be under 18 is not offered Google, and only the outcome is remembered', !sheet(g).querySelector('.account-google') && /^no:\d+$/.test(g.w.localStorage.getItem('mg-agegate')) && !g.d.querySelector('script[src*="google"]'));
+      sheet(g).querySelector('.sheet-done').click(); await sleep(350);
+      await signIn(g);
+      check('Sign-in', 'trying again with another year is not possible straight away', !sheet(g).querySelector('input') && !sheet(g).querySelector('.account-google'));
+      g.close();
+
+      seed({ 'mg-agegate': 'ok:1', 'hanoi-best-5': '40' });
+      g = await open('games/hanoi/', 300);
+      const calls = [], real = g.w.fetch, id = 'a'.repeat(32), token = 'B'.repeat(43);
+      let gone = false;
+      g.w.fetch = async (url, o = {}) => {
+        const path = String(url).replace(/^https?:\/\/[^/]+/, '');
+        if (!path.startsWith('/v1/')) return real.call(g.w, url, o);
+        calls.push(o.method + ' ' + path + ' ' + ((o.headers && o.headers.authorization) || ''));
+        const reply = (status, body) => new g.w.Response(status === 204 ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+        if (gone) return reply(401, {});
+        if (path === '/v1/google') return JSON.parse(o.body).credential === 'good' ? reply(200, { id, token, state: {} }) : reply(401, {});
+        if (path === '/v1/sync') { const st = JSON.parse(o.body).state; st.bests = { ...st.bests, 'hanoi-best-6': { v: 70, dir: 'min', t: 5 } }; return reply(200, { state: st }); }
+        return reply(204);
+      };
+      // Google's own button script is replaced, so the test never talks to Google.
+      let callback = null;
+      g.w.google = { accounts: { id: { initialize: o => { callback = o.callback; }, renderButton: el => { el.textContent = 'G'; } } } };
+      await signIn(g); await until(() => callback, 3000);
+      check('Sign-in', 'an adult gets the Google button and a link to the privacy policy', !!callback && /privacy/.test((sheet(g).querySelector('a') || {}).href || ''));
+      callback({ credential: 'bad' });
+      check('Sign-in', 'a refused sign-in says so and changes nothing', await until(() => /Could not sign you in/.test(w_note(g)), 5000) && !g.w.MGProgress.signedIn());
+      callback({ credential: 'good' });
+      check('Sign-in', 'signing in brings the account progress here and keeps what was on the device', await until(() => g.w.MGProgress.signedIn() && /signed in/i.test(w_note(g)), 5000) && g.w.localStorage.getItem('hanoi-best-6') === '70' && g.w.localStorage.getItem('hanoi-best-5') === '40' && calls.some(c => c === 'POST /v1/sync Bearer ' + id + '.' + token));
+      check('Sign-in', 'the menu then shows the account', /Your account/.test(row(g).textContent));
+      sheet(g).querySelector('[data-do="out"]').click();
+      check('Sign-in', 'signing out keeps the progress on the device and stops saving online', await until(() => !g.w.MGProgress.signedIn() && /Signed out/.test(sheet(g).textContent), 5000) && calls.some(c => c.startsWith('POST /v1/signout')) && g.w.localStorage.getItem('hanoi-best-6') === '70' && !g.w.MGProgress.syncEnabled());
+      await g.w.MGProgress.signInGoogle('good');
+      gone = true; const before = calls.length; g.w.localStorage.setItem('mg-sync', 'on');
+      await g.w.MGProgress.sync();
+      check('Sign-in', 'an account deleted on another device is not put back online', !g.w.MGProgress.signedIn() && !g.w.MGProgress.syncEnabled() && !calls.slice(before).some(c => c.startsWith('POST /v1/players')) && g.w.localStorage.getItem('hanoi-best-5') === '40');
+      g.close();
     }
 
     // 6. Saving to a real server and moving progress to another device.

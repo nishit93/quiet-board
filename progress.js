@@ -203,7 +203,8 @@
   };
   const syncEnabled = () => ls.get('mg-sync') !== 'off';
   const getPlayer = () => { try { return JSON.parse(ls.get('mg-player')); } catch { return null; } };
-  const clearPlayer = () => ls.del('mg-player');
+  const clearPlayer = () => { ls.del('mg-player'); ls.del('mg-google'); };
+  const signedIn = () => ls.get('mg-google') === '1' && !!getPlayer();
 
   let status = !api() ? 'off' : syncEnabled() ? 'idle' : 'paused';
   let lastSync = Number(ls.get('mg-last-sync')) || 0;
@@ -283,6 +284,8 @@
       let res = await call(base, 'POST', '/v1/sync', player, { state, ...context() });
       if (res.status === 401) {
         if (strict) throw Object.assign(new Error('unknown player'), { code: 'unknown' });
+        // Signed out from here on: the account was deleted on another device. Do not quietly put its progress back online.
+        if (signedIn()) { clearPlayer(); ls.set('mg-sync', 'off'); throw Object.assign(new Error('signed out'), { code: 'signedout' }); }
         clearPlayer();
         player = await createPlayer(base);
         res = await call(base, 'POST', '/v1/sync', player, { state, ...context() });
@@ -296,6 +299,7 @@
       setStatus('ok');
       flushUsage();
     } catch (err) {
+      if (err.code === 'signedout') { setStatus('paused'); emit(); return 'off'; }
       result = err.code === 'unknown' ? 'unknown' : navigator.onLine === false ? 'offline' : 'error';
       setStatus(result === 'unknown' ? 'idle' : result);
       if (result === 'error') { backoff = Math.min((backoff || 15_000) * 2, 300_000); schedule(backoff); }
@@ -322,6 +326,46 @@
       if (before) ls.set('mg-player', before); else clearPlayer();
     }
     return result;
+  }
+
+  // Optional Google sign-in (shared/account.js shows it). The server checks Google's token, joins this device's progress to the account
+  // and gives this device its own secret, which then works exactly like a guest's.
+  async function signInGoogle(credential) {
+    const base = api();
+    if (!base) return 'off';
+    if (navigator.onLine === false) return 'offline';
+    for (let i = 0; syncing && i < 60; i++) await new Promise(r => setTimeout(r, 200));   // let a save under way finish first
+    if (syncing) return 'error';
+    syncing = true;
+    clearTimeout(timer);
+    try {
+      const res = await call(base, 'POST', '/v1/google', getPlayer(), { credential });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { id, token } = await res.json();
+      if (!/^[0-9a-f]{32}$/.test(id) || !/^[A-Za-z0-9_-]{43}$/.test(token)) throw new Error('bad answer');
+      ls.set('mg-player', JSON.stringify({ id, token }));
+      ls.set('mg-google', '1');
+      ls.set('mg-sync', 'on');
+    } catch (err) {
+      console.warn('Sign-in:', err.message);
+      schedule(3000);
+      return 'error';
+    } finally { syncing = false; }
+    await sync();
+    emit();
+    return 'ok';
+  }
+
+  // Progress stays on this device and in the account. Online saving stops here until the player signs in or turns it on again.
+  async function signOut() {
+    const base = api(), player = getPlayer();
+    await sync();   // the last moves reach the account first
+    try { if (base && player) await call(base, 'POST', '/v1/signout', player); } catch { /* offline: this device forgets its secret anyway */ }
+    clearTimeout(timer);
+    clearPlayer();
+    ls.set('mg-sync', 'off');
+    setStatus(base ? 'paused' : 'off');
+    emit();
   }
 
   // Delete everything stored online and stop syncing. Progress stays on this device.
@@ -551,6 +595,7 @@
     mirror, isFav, favs, toggleFav, recordPlay, summary, refresh,
     lists, collections, createList, renameList, deleteList, inList, setInList,
     onChange: fn => listeners.push(fn),
+    signInGoogle, signOut, signedIn,
     sync, exportCode, useCode, eraseOnline, setSyncEnabled,
     track, trackGame, attemptStart, attemptWin, attemptEnd, flushUsage, _visitBody: visitBody, setUsageSharing, usageSharing: () => ls.get('mg-usage-off') !== '1', usageBlocked: usageOff,
     configured: () => !!api(),

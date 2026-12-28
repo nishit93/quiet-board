@@ -10,6 +10,7 @@
       lists: () => [], collections: () => [], createList: () => null, renameList: () => false, deleteList() {}, inList: () => false, setInList: () => false,
       summary: () => ({ streak: 0, plays: 0, favourites: 0, days: 0 }),
       status: () => ({ status: 'off', lastSync: 0, hasPlayer: false }),
+      signedIn: () => false, signInGoogle: async () => 'off', signOut: async () => {},
       sync: async () => 'off', useCode: async () => 'error', eraseOnline: async () => {},
       _state: () => ({ favourites: {}, bests: {}, stats: {}, settings: {}, days: [], lists: {} }),
     };
@@ -357,6 +358,16 @@
   drawer.setAttribute('aria-label', 'Games');
   document.body.append(scrim, drawer);
 
+  // Google sign-in is optional, and never offered to children (Kid mode, or a game opened from the Kids section).
+  const canSignIn = km => !km && !kids && !!(window.MG_CONFIG && MG_CONFIG.google) && MGProgress.configured() && typeof MGProgress.signedIn === 'function';
+  function openAccount() {
+    setOpen(false);
+    if (window.MGAccount) return MGAccount.open();
+    const s = document.createElement('script');
+    s.src = `${root}shared/account.js`;
+    s.onload = () => { if (window.MGAccount) MGAccount.open(); };
+    document.head.append(s);
+  }
   function fillDrawer() {
     const km = isKidMode();
     drawer.innerHTML = `
@@ -366,6 +377,7 @@
       ${game ? `<button class="switch" role="switch" data-sw="focus" aria-checked="${focusOn()}"><span>Focus while playing<small>Hide everything else once you start</small></span><i class="knob" aria-hidden="true"></i></button>` : ''}
     </div>
     ${window.MGLang ? `<div class="lang-row"><span class="lang-label">Language</span><div class="seg" role="group" aria-label="Language" data-no-i18n>${MGLang.langs.map(l => `<button type="button" data-lang="${l.code}" aria-pressed="${l.code === MGLang.code}">${l.label}</button>`).join('')}</div></div>` : ''}
+    ${canSignIn(km) ? `<button type="button" class="drawer-kids drawer-account"><span aria-hidden="true">⇄</span> <span>${MGProgress.signedIn() ? 'Your account' : 'Sign in with Google'}</span> <small>${MGProgress.signedIn() ? 'Signed in' : 'Keep your progress on all your devices'}</small></button>` : ''}
     <input class="search drawer-search" type="search" placeholder="Find a game" aria-label="Find a game">
     ${(() => { try { const p = dailyPick(km); const g = GAMES.find(x => x.id === p.id); return `<a class="drawer-kids drawer-daily" href="${root}games/${p.id}/?daily=${p.date}">☀ Puzzle of the day <small>${g.name}${dailyDone().includes(p.date) ? ' · done' : ''}</small></a>`; } catch { return ''; } })()}
     ${km ? '' : `<a class="drawer-kids" href="${root}#kids">${FACE} Great for kids</a>`}
@@ -401,6 +413,8 @@
       drawer.querySelectorAll('.drawer-kids').forEach(a => { a.hidden = !!q; });
       drawer.querySelector('.drawer-empty').hidden = !!drawer.querySelector('.drawer-item:not([hidden])');
     });
+    const acc = drawer.querySelector('.drawer-account');
+    if (acc) acc.addEventListener('click', openAccount);
     drawer.querySelector('[data-sw="kid"]').addEventListener('click', () => setKidMode(!isKidMode()));
     drawer.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { if (window.MGLang && b.dataset.lang !== MGLang.code) MGLang.set(b.dataset.lang); }));
     const focusSwitch = drawer.querySelector('[data-sw="focus"]');
@@ -451,6 +465,8 @@
       (current || drawer.querySelector('.drawer-home') || drawer).focus({ preventScroll: true });
     }
   };
+  let wasIn = MGProgress.signedIn ? MGProgress.signedIn() : false;
+  MGProgress.onChange(() => { try { const now = MGProgress.signedIn(); if (now !== wasIn) { wasIn = now; fillDrawer(); } } catch { /* an older progress.js */ } });
   menuBtn.addEventListener('click', () => setOpen(true));
   scrim.addEventListener('click', () => setOpen(false));
   // A link in the menu that stays on this page (About, Favourites, Stats…) must close the menu too: no page load does it for us.

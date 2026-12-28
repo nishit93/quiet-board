@@ -1,6 +1,7 @@
 // The game list. kids: true marks games that suit children (they also open on their easiest setting from the Kids section).
 // Address of the The Quiet Board API. Without it (or when it cannot be reached), progress simply stays on the device.
-var MG_CONFIG = { api: 'https://mindgames-api.duckdns.org' };
+// google: the web client id for optional sign-in (public, not a secret). Empty hides the option.
+var MG_CONFIG = { api: 'https://mindgames-api.duckdns.org', google: '613285919500-mks08h0qdu77qfvh6n7hfit24sdcpfs4.apps.googleusercontent.com' };
 
 var SECTIONS = [
   { id: 'logic', name: 'Logic', blurb: 'Grids and rules to reason through' },
