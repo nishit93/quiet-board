@@ -1443,15 +1443,9 @@ body[data-game="block-fit"] .stage { min-height: 400px; }
 body[data-game="sudoku"] .stage { min-height: 259px; }
 body[data-game="nonogram"] .stage { min-height: 262px; }
 body[data-game="binary"] .stage { min-height: 259px; }
-body[data-game="futoshiki"] .stage { min-height: 245px; }
-body[data-game="skyscrapers"] .stage { min-height: 241px; }
 body[data-game="tents"] .stage { min-height: 254px; }
 body[data-game="mines"] .stage { min-height: 259px; }
-body[data-game="lights-off"] .stage { min-height: 259px; }
 body[data-game="pipes"] .stage { min-height: 259px; }
-body[data-game="colour-flood"] .stage { min-height: 259px; }
-body[data-game="eight-queens"] .stage { min-height: 259px; }
-body[data-game="knights-tour"] .stage { min-height: 259px; }
 body[data-game="bulls-and-cows"] .stage { min-height: 134px; }
 body[data-game="one-stroke"] .stage { min-height: 259px; }
 body[data-game="magic-square"] .stage { min-height: 251px; }
@@ -1459,10 +1453,8 @@ body[data-game="make-24"] .stage { min-height: 223px; }
 body[data-game="target-number"] .stage { min-height: 276px; }
 body[data-game="next-in-line"] .stage { min-height: 126px; }
 body[data-game="number-pyramid"] .stage { min-height: 156px; }
-body[data-game="cages"] .stage { min-height: 259px; }
 body[data-game="water-jugs"] .stage { min-height: 310px; }
 body[data-game="chinese-rings"] .stage { min-height: 154px; }
-body[data-game="tchoukaillon"] .stage { min-height: 136px; }
 body[data-game="hanoi"] .stage { min-height: 234px; }
 body[data-game="huarong-dao"] .stage { min-height: 326px; }
 body[data-game="traffic-jam"] .stage { min-height: 259px; }
@@ -1512,8 +1504,8 @@ button.drawer-account { width: 100%; font: inherit; font-weight: 500; text-align
 .account-acts .btn { margin: 0; }
 .account-note { min-height: 1.4em; color: var(--muted); }
 
-/* Phones: a game's name shrinks to the space beside the round buttons, so that long ones (Cryptogram, Tchoukaillon) never run under
-   them. The widest single word is 6.15 letter sizes wide, which is 16 percent of the space for each. */
+/* Phones: a game's name shrinks to the space beside the round buttons, so that long ones (Cryptogram, Pentominoes) never run under
+   them. The widest single word is 6.13 letter sizes wide, which is 16 percent of the space for each. */
 @media (max-width: 420px) {
   body[data-game] header.top { gap: 6px; }
   body[data-game] header.top .title { container-type: inline-size; }

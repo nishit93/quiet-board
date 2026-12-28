@@ -18,15 +18,11 @@
     'sudoku': { prefix: 'sudoku-best-', kind: 'time', lv: names({ mini: 'Mini', easy: 'Easy', medium: 'Medium', hard: 'Hard' }), order: ['mini', 'easy', 'medium', 'hard'] },
     'nonogram': { prefix: 'nonogram-best-', kind: 'time', lv: grid },
     'binary': { prefix: 'binary-best-', kind: 'time', lv: grid },
-    'futoshiki': { prefix: 'futoshiki-best-', kind: 'time', lv: grid },
-    'skyscrapers': { prefix: 'sky-best-', kind: 'time', lv: grid },
     'tents': { prefix: 'tents-best-', kind: 'time', lv: grid },
     'mines': { prefix: 'mines-best-', kind: 'time', lv: names({ easy: 'Easy', medium: 'Medium', hard: 'Hard' }), order: ['easy', 'medium', 'hard'] },
-    'cages': { prefix: 'cages-best-', kind: 'time', lv: grid },
     'schulte-table': { prefix: 'schulte-best-', kind: 'time', lv: grid },
     'hanoi': { prefix: 'hanoi-best-', kind: 'moves', lv: unit('discs') },
     'chinese-rings': { prefix: 'rings-best-', kind: 'moves', lv: unit('rings') },
-    'colour-flood': { prefix: 'flood-best-', kind: 'moves', lv: grid },
     'huarong-dao': { prefix: 'huarong-best-', kind: 'moves', lv: levelN },
     'traffic-jam': { prefix: 'traffic-best-', kind: 'moves', lv: levelN },
     'warehouse': { prefix: 'warehouse-best-', kind: 'moves', lv: levelN },
@@ -34,7 +30,6 @@
     'pipes': { prefix: 'pipes-best-', kind: 'moves', lv: grid },
     'bulls-and-cows': { prefix: 'bulls-best-', kind: 'guesses', lv: unit('digits') },
     'memory': { prefix: 'memory-best-', kind: 'turns', lv: unit('cards') },
-    'knights-tour': { prefix: 'knight-best-', kind: 'squares', lv: grid },
     '2048': { key: '2048-best', kind: 'score' },
     'drop-and-merge': { key: 'dropmerge-best', kind: 'score' },
     'block-fit': { key: 'blockfit-best', kind: 'score' },
@@ -50,7 +45,7 @@
     'word-search': { prefix: 'wordsearch-best-', kind: 'moves', lv: grid },
   };
   // Games that only count wins.
-  const COUNTS = { 'number-pyramid': 'pyramid-solved', 'pentominoes': 'pento-solved', 'target-number': 'target-solved', 'tchoukaillon': 'tchouk-solved', 'word-ladder': 'ladder-solved', 'anagrams': 'anagrams-solved', 'letter-wheel': 'wheel-solved', 'letter-crossword': 'lettercross-solved', 'cryptogram': 'cryptogram-solved', 'hidden-word': 'hiddenword-solved' };
+  const COUNTS = { 'number-pyramid': 'pyramid-solved', 'pentominoes': 'pento-solved', 'target-number': 'target-solved', 'word-ladder': 'ladder-solved', 'anagrams': 'anagrams-solved', 'letter-wheel': 'wheel-solved', 'letter-crossword': 'lettercross-solved', 'cryptogram': 'cryptogram-solved', 'hidden-word': 'hiddenword-solved' };
 
   const show = (kind, v) => {
     switch (kind) {

@@ -274,24 +274,24 @@ const KIDS = GAMES.filter(g => g.kids).length, ALL = GAMES.length, third = x => 
 
       // focus: enter, leave with the handle and with Esc, and it is entered only once per visit
       seed({});
-      g = await open('games/lights-off/', { wait: 500 });
+      g = await open('games/pipes/', { wait: 500 });
       const e4 = window.__errs.length;
-      g.d.querySelector('.light').dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true })); await sleep(1200);
+      g.d.querySelector('.p').dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true })); await sleep(1200);
       const notYet = !g.d.body.classList.contains('focus');   // a plain touch does not start it: the first real move does
-      g.d.querySelector('.light').click(); await sleep(2400);
+      g.d.querySelector('.p').click(); await sleep(2400);
       const entered = notYet && g.d.body.classList.contains('focus');
       g.d.dispatchEvent(new g.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await sleep(150);
       const left = !g.d.body.classList.contains('focus');
-      g.d.querySelector('.light').dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true })); g.d.querySelector('.light').click(); await sleep(1500);
+      g.d.querySelector('.p').dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true })); g.d.querySelector('.p').click(); await sleep(1500);
       check('Focus', 'focus is entered on the first real move, Esc leaves it, and it does not jump back in during the same visit', entered && left && !g.d.body.classList.contains('focus') && !errsSince(e4).length, `${entered} ${left} ${errsSince(e4).join(' | ')}`);
       g.close();
       // plays are counted once, and not for taps on the menu or the sheet
       seed({});
-      g = await open('games/lights-off/', { wait: 500 });
+      g = await open('games/pipes/', { wait: 500 });
       for (const sel of ['.menu-btn', '.list-btn', '.help-btn']) g.d.querySelector(sel).dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true }));
       await sleep(100);
       const before = g.w.MGProgress.summary().plays;
-      for (let i = 0; i < 5; i++) g.d.querySelector('.light').dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true }));
+      for (let i = 0; i < 5; i++) g.d.querySelector('.p').dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true }));
       await sleep(100);
       check('Flows', 'five taps on the board count as exactly one play, and the menu, + and ? buttons count as none', before === 0 && g.w.MGProgress.summary().plays === 1, `${before} then ${g.w.MGProgress.summary().plays}`);
       g.close();

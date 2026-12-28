@@ -322,7 +322,7 @@
         let mo = null;
         try {
           // Games where a first tap only selects something (and the real action is typing or a second tap) ignore attribute-only changes.
-          const SELECT_FIRST = ['sudoku', 'futoshiki', 'skyscrapers', 'cages', 'magic-square', 'number-pyramid', 'make-24', 'target-number', 'block-fit', 'pentominoes', 'cryptogram'];
+          const SELECT_FIRST = ['sudoku', 'magic-square', 'number-pyramid', 'make-24', 'target-number', 'block-fit', 'pentominoes', 'cryptogram'];
           const watchAttrs = !SELECT_FIRST.includes(game.id);
           mo = new MutationObserver(muts => { if (muts.some(m => m.type === 'characterData' || (m.type === 'childList' && (m.addedNodes.length || m.removedNodes.length)) || (watchAttrs && m.type === 'attributes'))) begin(); });
           mo.observe(stage, { childList: true, subtree: true, characterData: true, attributes: watchAttrs, attributeFilter: watchAttrs ? ['class', 'style', 'aria-pressed', 'data-on', 'data-v'] : undefined });
@@ -564,7 +564,7 @@
     document.head.append(s);
   }
   // A player who already has scores for this game has plainly learned it.
-  const OLD_SCORE_KEYS = { '2048': ['2048-best'], 'drop-and-merge': ['dropmerge-best'], 'block-fit': ['blockfit-best'], 'peg-solitaire': ['pegs-best'], 'recall': ['sequence-best'], 'grid-recall': ['recall-grid-best'], 'digit-span': ['span-best-forward', 'span-best-backward'], 'eight-queens': ['queens-found-5', 'queens-found-6', 'queens-found-8'] };
+  const OLD_SCORE_KEYS = { '2048': ['2048-best'], 'drop-and-merge': ['dropmerge-best'], 'block-fit': ['blockfit-best'], 'peg-solitaire': ['pegs-best'], 'recall': ['sequence-best'], 'grid-recall': ['recall-grid-best'], 'digit-span': ['span-best-forward', 'span-best-backward'] };
   const tutorialDone = () => {
     if (store.get(`tut-done-${game.id}`) === '1' || wonLevels().length) return true;
     if ((OLD_SCORE_KEYS[game.id] || []).some(k => store.get(k) != null)) return true;
@@ -719,15 +719,9 @@
       sudoku: C => r(36, 36, 88, 88, 'O', C, 10) + ln('M65 36v88M95 36v88M36 65h88M36 95h88', C, 3) + c(50, 50, 5, 'D', C) + c(110, 80, 5, 'D', C) + c(80, 110, 5, 'D', C),
       nonogram: C => grid(5, 34, 34, 14, 3, (i, j, x, y) => r(x, y, 14, 14, (i + j * 2) % 3 === 0 || (i === 2) ? 'D' : 'W', C, 3)),
       binary: C => grid(2, 40, 40, 36, 8, (i, j, x, y) => (i + j) % 2 ? c(x + 18, y + 18, 17, 'D', C) : c(x + 18, y + 18, 16, 'O', C)),
-      futoshiki: C => r(26, 56, 42, 48, 'O', C, 10) + r(92, 56, 42, 48, 'O', C, 10) + ln('M84 70L74 80l10 10', C, 5) + c(47, 80, 5, 'D', C),
-      skyscrapers: C => r(34, 76, 22, 52, 'D', C, 4) + r(60, 50, 22, 78, 'M', C, 4) + r(86, 62, 22, 66, 'D', C, 4) + r(112, 38, 16, 90, 'L', C, 4),
       tents: C => p('M80 40L124 116H36z', 'D', C) + p('M80 78l14 38H66z', 'W', C) + c(40, 50, 14, 'M', C) + r(37, 60, 6, 14, 'D', C, 2),
       mines: C => ln('M80 28v104M28 80h104M43 43l74 74M117 43L43 117', C, 5) + c(80, 80, 28, 'D', C) + c(72, 72, 7, 'W', C),
-      'lights-off': C => grid(3, 34, 34, 26, 8, (i, j, x, y) => c(x + 13, y + 13, 13, (i + j) % 2 ? 'W' : 'D', C)),
       pipes: C => ln('M30 110h40a20 20 0 0 0 20-20V70a20 20 0 0 1 20-20h20', C, 12, 'M') + c(30, 110, 9, 'D', C) + c(130, 50, 9, 'D', C),
-      'colour-flood': C => grid(3, 34, 34, 26, 8, (i, j, x, y) => r(x, y, 26, 26, ['D', 'M', 'L'][(i + j) % 3], C, 7)),
-      'eight-queens': C => grid(2, 34, 64, 46, 0, (i, j, x, y) => r(x, y, 46, 46, (i + j) % 2 ? 'L' : 'W', C, 0)) + p('M50 60l8-24 10 14 12-18 12 18 10-14 8 24z', 'D', C) + r(50, 60, 72, 10, 'D', C, 3),
-      'knights-tour': C => ln('M44 116V84l36-0V48l36 0', C, 5, 'M') + c(44, 116, 11, 'D', C) + c(44, 84, 8, 'M', C) + c(80, 84, 8, 'M', C) + c(80, 48, 8, 'M', C) + c(116, 48, 11, 'D', C),
       'bulls-and-cows': C => c(44, 80, 14, 'D', C) + c(80, 80, 14, 'O', C) + c(116, 80, 14, 'M', C) + ln('M34 112h92', C, 4, 'L'),
       'one-stroke': C => ln('M36 112L80 40l44 72H36z', C, 5) + c(36, 112, 8, 'D', C) + c(80, 40, 8, 'D', C) + c(124, 112, 8, 'D', C),
       'magic-square': C => grid(3, 36, 36, 20, 8, (i, j, x, y) => c(x + 10, y + 10, [4, 7, 10][(i + j) % 3], 'D', C)),
@@ -735,10 +729,8 @@
       'target-number': C => c(80, 80, 46, 'L', C) + c(80, 80, 32, 'W', C) + c(80, 80, 18, 'M', C) + c(80, 80, 7, 'D', C),
       'next-in-line': C => c(36, 88, 8, 'D', C) + c(64, 84, 12, 'D', C) + c(100, 78, 16, 'D', C) + `<circle cx="136" cy="70" r="12" fill="none" stroke="${C.D}" stroke-width="3" stroke-dasharray="4 5"/>`,
       'number-pyramid': C => r(54, 36, 52, 26, 'D', C, 8) + r(36, 66, 40, 26, 'M', C, 8) + r(84, 66, 40, 26, 'M', C, 8) + r(26, 96, 34, 26, 'O', C, 8) + r(63, 96, 34, 26, 'O', C, 8) + r(100, 96, 34, 26, 'O', C, 8),
-      cages: C => grid(3, 36, 36, 26, 6, (i, j, x, y) => r(x, y, 26, 26, 'W', C, 5)) + `<rect x="30" y="30" width="64" height="38" rx="9" fill="none" stroke="${C.D}" stroke-width="4" stroke-dasharray="6 5"/>`,
       'water-jugs': C => p('M36 60h40l-6 62H42z', 'O', C) + p('M41 92h30l-3 30H44z', 'M', C) + p('M90 40h34l-4 82H94z', 'O', C) + p('M93 76h28l-1 46H94z', 'M', C),
       'chinese-rings': C => `<circle cx="52" cy="80" r="26" fill="none" stroke="${C.D}" stroke-width="6"/><circle cx="80" cy="80" r="26" fill="none" stroke="${C.M}" stroke-width="6"/><circle cx="108" cy="80" r="26" fill="none" stroke="${C.D}" stroke-width="6"/>`,
-      tchoukaillon: C => grid(1, 28, 70, 20, 4, () => '') + [0, 1, 2, 3, 4].map(i => r(30 + i * 22, 70, 18, 34, 'W', C, 9) + (i % 2 ? c(39 + i * 22, 94, 5, 'D', C) : c(39 + i * 22, 90, 5, 'M', C) + c(39 + i * 22, 98, 5, 'D', C))).join(''),
       '15-puzzle': C => grid(3, 34, 34, 26, 8, (i, j, x, y) => (i === 2 && j === 2) ? '' : r(x, y, 26, 26, (i + j) % 2 ? 'M' : 'D', C, 7)),
       hanoi: C => ln('M30 118h100', C, 4) + ln('M52 118V48M80 118V48M108 118V48', C, 4) + r(34, 102, 36, 14, 'D', C, 7) + r(40, 86, 24, 14, 'M', C, 7) + r(92, 102, 32, 14, 'O', C, 7),
       'huarong-dao': C => r(32, 32, 44, 56, 'D', C, 8) + r(80, 32, 20, 26, 'M', C, 6) + r(104, 32, 24, 26, 'M', C, 6) + r(80, 62, 48, 26, 'L', C, 6) + r(32, 92, 22, 36, 'M', C, 6) + r(58, 92, 70, 36, 'O', C, 6),

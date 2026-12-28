@@ -44,6 +44,12 @@
       'mg-popular': JSON.stringify({ t: Date.now(), order: ['klondike', 'pyramid', 'sudoku'] }),
       'mg-progress': JSON.stringify({ state: { favourites: { golf: { on: true, t: 5 }, klondike: { on: true, t: 6 } }, bests: { 'golf-best': { v: 4, dir: 'min', t: 5 }, 'tripeaks-best': { v: 2, dir: 'min', t: 5 } }, stats: { 'plays-dabc123': 9, 'klondike-wins': 4 }, settings: { 'klondike-draw': { v: '3', t: 5 } }, days: ['2026-12-01'], lists: { l1: { name: 'Cards', games: ['golf', 'klondike', 'hanoi'], on: true, t: 5 }, l2: { name: 'Only cards', games: ['pyramid'], on: true, t: 5 } } } }),
     },
+    'player of the eight games removed in December 2026': {
+      ...LEGACY, 'recent': '["cages","lights-off","eight-queens","sudoku"]', 'cages-best-5': '61000', 'flood-best-12': '20', 'knight-best-5': '25', 'sky-best-5': '90000', 'futoshiki-best-5': '80000', 'tchouk-solved': '3', 'lvdone-lights-off': '["3","5"]',
+      'mg-taste': JSON.stringify({ cages: { n: 20, t: Date.now() }, 'colour-flood': { n: 9, t: Date.now() }, sudoku: { n: 1, t: Date.now() } }),
+      'mg-popular': JSON.stringify({ t: Date.now(), order: ['skyscrapers', 'futoshiki', 'sudoku'] }),
+      'mg-progress': JSON.stringify({ state: { favourites: { cages: { on: true, t: 5 }, tchoukaillon: { on: true, t: 6 }, hanoi: { on: true, t: 7 } }, bests: { 'cages-best-5': { v: 61000, dir: 'min', t: 5 }, 'flood-best-12': { v: 20, dir: 'min', t: 5 }, 'hanoi-best-4': { v: 19, dir: 'min', t: 5 } }, stats: { 'plays-dabc123': 9 }, settings: { 'cages-n': { v: '5', t: 5 } }, days: ['2026-12-01'], lists: { l1: { name: 'Mine', games: ['futoshiki', 'knights-tour', 'hanoi'], on: true, t: 5 }, l2: { name: 'All gone', games: ['skyscrapers'], on: true, t: 5 } } } }),
+    },
     'damaged progress record': { ...LEGACY, 'mg-progress': '{oops', 'mg-player': 'nonsense', 'mg-device': '' },
     'progress record of the wrong shape': { ...LEGACY, 'mg-progress': JSON.stringify({ state: { favourites: 5, bests: [], days: 'x' } }) },
   };
@@ -57,6 +63,8 @@
     await sleep(wait);
     return { d: f.contentDocument, w: f.contentWindow, close: () => f.remove() };
   }
+  // Turns every tile of Pipes back to the way it was made (its own turn is in its style), which is a finished network.
+  const solvePipes = d => { for (const b of d.querySelectorAll('.p')) { const t = (+(b.querySelector('svg').style.transform.match(/-?\d+/) || [0])[0] / 90) % 4; for (let k = t; k && k < 4; k++) b.click(); } };
   const winText = d => (d.querySelector('.win.show h2') || {}).textContent || '';
 
   try {
@@ -324,10 +332,10 @@
 
     // 3h. Anonymous usage counts: counted for a normal player, and never in Kid mode, with Do Not Track, or when switched off.
     if (!lenient) {
-      const counted = async (data, path = 'games/lights-off/') => {
+      const counted = async (data, path = 'games/pipes/') => {
         seed(data);
         const g = await open(path, 400);
-        g.d.querySelector('.light').dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true }));
+        g.d.querySelector('.p').dispatchEvent(new g.w.PointerEvent('pointerdown', { bubbles: true }));
         await sleep(200);
         const raw = g.w.localStorage.getItem('mg-usage');
         const sharing = g.w.MGProgress.usageSharing();
@@ -336,10 +344,10 @@
         return { c, sharing };
       };
       const normal = await counted({});
-      check('Analytics', 'a normal play is counted per game and level (visit and attempt), with no player or personal detail', Object.keys(normal.c).length === 2 && Object.keys(normal.c).every(k => /^[ps]\.lights-off\.[a-z0-9_]+$/.test(k)), JSON.stringify(normal.c));
+      check('Analytics', 'a normal play is counted per game and level (visit and attempt), with no player or personal detail', Object.keys(normal.c).length === 2 && Object.keys(normal.c).every(k => /^[ps]\.pipes\.[a-z0-9_]+$/.test(k)), JSON.stringify(normal.c));
       const kid = await counted({ 'mg-kidmode': 'on' });
       check('Analytics', 'nothing is counted in Kid mode', !Object.keys(kid.c).length, JSON.stringify(kid.c));
-      const kidLink = await counted({}, 'games/lights-off/?kids');
+      const kidLink = await counted({}, 'games/pipes/?kids');
       check('Analytics', 'nothing is counted for a game opened from the Kids section', !Object.keys(kidLink.c).length, JSON.stringify(kidLink.c));
       const off = await counted({ 'mg-usage-off': '1' });
       check('Analytics', 'nothing is counted when the player switched sharing off', !Object.keys(off.c).length && off.sharing === false, JSON.stringify(off.c));
@@ -351,10 +359,10 @@
       check('Analytics', 'the Progress page links to the About page, and has no sharing switch', !!box.d.querySelector('#view .about-link a[href="#about"]') && !box.d.querySelector('#p-usage'));
       box.close(); sw.close();
       seed({ 'mg-usage': '{oops', 'mg-env-sent': '5' });
-      const dmg = await open('games/lights-off/', 500);
-      dmg.d.querySelector('.light').dispatchEvent(new dmg.w.PointerEvent('pointerdown', { bubbles: true }));
+      const dmg = await open('games/pipes/', 500);
+      dmg.d.querySelector('.p').dispatchEvent(new dmg.w.PointerEvent('pointerdown', { bubbles: true }));
       await sleep(200);
-      check('Analytics', 'damaged saved counts are ignored and the game still plays', !!dmg.d.querySelector('.light') && !!JSON.parse(dmg.w.localStorage.getItem('mg-usage')).c, '');
+      check('Analytics', 'damaged saved counts are ignored and the game still plays', !!dmg.d.querySelector('.p') && !!JSON.parse(dmg.w.localStorage.getItem('mg-usage')).c, '');
       dmg.close();
     }
 
@@ -382,14 +390,14 @@
       }
     }
 
-    // 3h2. Board cells keep their shape: a page-level style once padded every element named "home", which stretched Colour Flood's cells into tall bars.
+    // 3h2. Board cells keep their shape: a page-level style once padded every element named "home", which stretched the cells of a board into tall bars.
     if (!lenient) {
       seed({});
-      const cf = await open('games/colour-flood/', 500);
-      const cells = [...cf.d.querySelectorAll('.fc')];
+      const cf = await open('games/pipes/', 500);
+      const cells = [...cf.d.querySelectorAll('.p')];
       const off = cells.filter(c => { const r = c.getBoundingClientRect(); return !r.width || Math.abs(r.height - r.width) > 3; });
       const padded = cells.filter(c => cf.w.getComputedStyle(c).paddingTop !== '0px');
-      check('Board shape', 'Colour Flood cells are square, with no stray padding', cells.length >= 100 && !off.length && !padded.length, cells.length + ' cells, ' + off.length + ' not square, ' + padded.length + ' padded');
+      check('Board shape', 'Pipes cells are square, with no stray padding', cells.length >= 16 && !off.length && !padded.length, cells.length + ' cells, ' + off.length + ' not square, ' + padded.length + ' padded');
       cf.close();
       const home = await open('', 500);
       check('Board shape', 'the home page still has its own top and bottom space', parseFloat(home.w.getComputedStyle(home.d.querySelector('main.home')).paddingBottom) >= 90);
@@ -662,16 +670,12 @@
         for (const [x, y] of Object.values(groups)) { C[x].click(); C[y].click(); }
         await sleep(1200); return winText(d);
       });
-      await play('Lights Off', 'games/lights-off/', async (d, w2) => {
-        d.querySelector('#size [data-value="3"]').click();
-        const L = [...d.querySelectorAll('.light')], on = L.map(b => (b.classList.contains('on') ? 1 : 0));
-        const flip = (s, i) => { const r = Math.floor(i / 3), c = i % 3; for (const [dr, dc] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < 3 && cc >= 0 && cc < 3) s[rr * 3 + cc] ^= 1; } };
-        let sol;
-        for (let m = 0; m < 512 && sol === undefined; m++) { const s = on.slice(); for (let i = 0; i < 9; i++) if (m >> i & 1) flip(s, i); if (s.every(v => !v)) sol = m; }
-        for (let i = 0; i < 9; i++) if (sol >> i & 1) L[i].click();
-        await sleep(1200);
-        if (!lenient) check('Tutorial', 'winning a level retires the tutorial for that game', w2.localStorage.getItem('tut-done-lights-off') === '1');
-        if (!lenient) check('Rewards', 'a win shows the celebration and offers the next size', d.querySelector('.win.celebrate .badge') && d.querySelector('.win .next') && !d.querySelector('.win .next').hidden && /4/.test(d.querySelector('.win .next').textContent), (d.querySelector('.win') || {}).className);
+      await play('Pipes', 'games/pipes/', async (d, w2) => {
+        d.querySelector('#size [data-value="4"]').click();
+        solvePipes(d);
+        await sleep(1700);
+        if (!lenient) check('Tutorial', 'winning a level retires the tutorial for that game', w2.localStorage.getItem('tut-done-pipes') === '1');
+        if (!lenient) check('Rewards', 'a win shows the celebration and offers the next size', d.querySelector('.win.celebrate .badge') && d.querySelector('.win .next') && !d.querySelector('.win .next').hidden && /6/.test(d.querySelector('.win .next').textContent), (d.querySelector('.win') || {}).className);
         return winText(d);
       });
       await play('15-Puzzle (and its score is saved)', 'games/15-puzzle/', async (d, w) => {
@@ -702,11 +706,6 @@
         const saved = JSON.parse(w.localStorage.getItem('fifteen-best-3') || 'null');
         return d.querySelector('.win.show') && saved && saved.moves === path.length && w.MGProgress._state().bests['fifteen-best-3'] ? 'Well done' : '';
       });
-      await play('Colour Flood', 'games/colour-flood/', async d => {
-        d.querySelector('#size [data-value="8"]').click();
-        for (let k = 0; k < 300; k++) { const sw = [...d.querySelectorAll('.sw:not(:disabled)')]; if (!sw.length) break; sw[Math.floor(Math.random() * sw.length)].click(); }
-        await sleep(900); return winText(d);
-      });
     }
 
     // 8. Newer behaviour: levels, the how-to box, coming back with Back.
@@ -733,9 +732,9 @@
       const fpOn = fp.d.querySelector('.seg [aria-pressed="true"]');
       check('Levels', '15-Puzzle moves on after a 3x3 win (to 4x4)', fpOn && fpOn.dataset.size === '4', fpOn ? fpOn.dataset.size : 'none pressed');
       fp.close();
-      seed({ 'lvdone-lights-off': '["3"]' });
-      const lo = await open('games/lights-off/', 500);
-      check('Levels', 'a game without saved scores remembers wins too (3x3 won, so 4x4)', pressed(lo.d) === '4', 'on level ' + pressed(lo.d));
+      seed({ 'lvdone-cryptogram': '["medium"]' });
+      const lo = await open('games/cryptogram/', 500);
+      check('Levels', 'a game without saved scores remembers wins too (Medium won, so Hard)', pressed(lo.d) === 'hard', 'on level ' + pressed(lo.d));
       lo.close();
 
       seed({});
@@ -914,36 +913,26 @@
       h.close();
 
       const sig = async path => { const f = await open(path, 450); const out = f.d.querySelector('.stage, .board').innerHTML.replace(/\s+/g, ' '); f.close(); return out; };
-      seed({ 'lights-n': '3' });
-      const d1 = await sig('games/lights-off/?daily=' + today), d2 = await sig('games/lights-off/?daily=' + today), p1 = await sig('games/lights-off/'), p2 = await sig('games/lights-off/'), p3 = await sig('games/lights-off/'), p4 = await sig('games/lights-off/');
-      // a small 3x3 board can repeat by chance, so four plain games must not all be the same
+      seed({ 'pipes-n': '4' });
+      const d1 = await sig('games/pipes/?daily=' + today), d2 = await sig('games/pipes/?daily=' + today), p1 = await sig('games/pipes/'), p2 = await sig('games/pipes/'), p3 = await sig('games/pipes/'), p4 = await sig('games/pipes/');
+      // a small board can repeat by chance, so four plain games must not all be the same
       check('Puzzle of the day', 'everyone gets the same puzzle on the same day, and normal games stay random', d1 === d2 && new Set([p1, p2, p3, p4]).size > 1);
-      check('Puzzle of the day', 'it is played on its own level, and the player\'s own saved level is untouched', d1.split('class="light').length - 1 === 25 && localStorage.getItem('lights-n') === '3', localStorage.getItem('lights-n'));
+      check('Puzzle of the day', 'it is played on its own level, and the player\'s own saved level is untouched', d1.split('<svg').length - 1 === 36 && localStorage.getItem('pipes-n') === '4', localStorage.getItem('pipes-n'));
       seed({});
-      const oldPage = await open('games/lights-off/?daily=2001-01-01', 450);
+      const oldPage = await open('games/pipes/?daily=2001-01-01', 450);
       check('Puzzle of the day', 'a daily link for another day is ignored (a normal game opens)', !oldPage.d.querySelector('.dailybar'));
       oldPage.close();
 
-      // play today's puzzle to the end (a 5x5 Lights Off, solved by "chasing the lights")
+      // play today's puzzle to the end (a 6x6 Pipes)
       seed({});
-      const dp = await open('games/lights-off/?daily=' + today, 600);
+      const dp = await open('games/pipes/?daily=' + today, 600);
       check('Puzzle of the day', 'the page says it is the puzzle of the day', !!dp.d.querySelector('.dailybar') && /Puzzle of the day/.test(dp.d.querySelector('.dailybar').textContent));
       dp.d.querySelector('#new').click(); await sleep(200);
       check('Puzzle of the day', 'new-game controls ask before replacing the day\'s puzzle', !!dp.d.querySelector('.sheet-wrap') && /Leave the puzzle of the day/.test(dp.d.querySelector('.sheet-wrap').textContent));
       dp.d.querySelector('.sheet-wrap button').click(); await sleep(400);
-      const L = [...dp.d.querySelectorAll('.light')], n = 5;
-      const state = L.map(b => (b.classList.contains('on') ? 1 : 0));
-      let plan = null;
-      for (let mask = 0; mask < 32 && !plan; mask++) {
-        const st = state.slice(), presses = [];
-        const flip = i => { const r = Math.floor(i / n), c = i % n; for (const [dr, dc] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n) st[rr * n + cc] ^= 1; } presses.push(i); };
-        for (let c = 0; c < n; c++) if (mask >> c & 1) flip(c);
-        for (let r = 1; r < n; r++) for (let c = 0; c < n; c++) if (st[(r - 1) * n + c]) flip(r * n + c);
-        if (st.every(v => !v)) plan = presses;
-      }
-      if (plan) for (const i of plan) L[i].click();
-      await sleep(1300);
-      check('Puzzle of the day', 'solving it marks the day as done and says so on the win card', !!plan && JSON.parse(dp.w.localStorage.getItem('mg-daily') || '[]').includes(today) && /Puzzle of the day done/.test((dp.d.querySelector('.win .extra') || {}).textContent || ''), (dp.d.querySelector('.win .extra') || {}).textContent);
+      solvePipes(dp.d);
+      await sleep(1700);
+      check('Puzzle of the day', 'solving it marks the day as done and says so on the win card', JSON.parse(dp.w.localStorage.getItem('mg-daily') || '[]').includes(today) && /Puzzle of the day done/.test((dp.d.querySelector('.win .extra') || {}).textContent || ''), (dp.d.querySelector('.win .extra') || {}).textContent);
       dp.close();
       h = await open('', 700);
       check('Puzzle of the day', 'the home page then shows today as done, with a streak', !!h.d.querySelector('.daily.done') && /✓/.test(h.d.querySelector('.daily small').textContent), (h.d.querySelector('.daily') || {}).className);

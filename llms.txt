@@ -1,21 +1,15 @@
 # The Quiet Board
 
-> A calm collection of 48 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
+> A calm collection of 40 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
 
 ## Logic
 
 - [Sudoku](https://quietboard.org/games/sudoku/): Fill the grid with 1 to 9. Origin: Japan, 1984. The puzzle builds on Latin squares studied by Swiss mathematician Leonhard Euler in the 1700s.
 - [Nonogram](https://quietboard.org/games/nonogram/): Reveal a picture from number clues. Origin: Japan, 1987. In 1987 Japanese graphic editor Non Ishida won a competition with pictures made by lighting up skyscraper windows.
 - [Binary](https://quietboard.org/games/binary/): Fill the grid with two colours. Origin: Belgium, 2009. Belgian puzzle makers Peter De Schepper and Frank Coussement created this puzzle in 2009, using 0s and 1s, which is why it is often called a binary puzzle.
-- [Futoshiki](https://quietboard.org/games/futoshiki/): Numbers that obey the arrows. Origin: Japan, 2001. Futoshiki means “inequality” in Japanese.
-- [Skyscrapers](https://quietboard.org/games/skyscrapers/): Build a city from the views. Origin: Puzzle classic, 1990s. Skyscrapers puzzles appeared in puzzle magazines in the 1990s and are now played worldwide, in newspapers and in puzzle championships.
 - [Tents](https://quietboard.org/games/tents/): Pitch a tent beside every tree. Origin: Netherlands, 1989. Tents puzzles are usually credited to Leon Balmaekers in the Netherlands, around 1989.
 - [Mines](https://quietboard.org/games/mines/): Clear the field without a blast. Origin: USA, 1990. Grid games about hidden mines go back to mainframe games of the 1960s and 70s.
-- [Lights Off](https://quietboard.org/games/lights-off/): Switch every light off. Origin: USA, 1995. This puzzle became famous as a handheld game from Tiger Electronics in 1995.
 - [Pipes](https://quietboard.org/games/pipes/): Turn tiles to connect the network. Origin: Puzzle classic, 2000s. Pipe-connecting puzzles became popular on computers and phones in the 1990s and 2000s.
-- [Colour Flood](https://quietboard.org/games/colour-flood/): Flood the board in few moves. Origin: Puzzle classic, 2000s. Flood-fill games became popular as quick computer and phone games in the 2000s.
-- [Eight Queens](https://quietboard.org/games/eight-queens/): Place queens that never attack. Origin: Germany, 1848. German chess composer Max Bezzel set the puzzle in 1848.
-- [Knight's Tour](https://quietboard.org/games/knights-tour/): Visit every square with a knight. Origin: India, 800s. The oldest known knight's tour appears in a Sanskrit poem by the Indian poet Rudrata in the 800s, where the knight's path spelled out verses.
 - [Bulls & Cows](https://quietboard.org/games/bulls-and-cows/): Crack the secret number. Origin: Britain, 1800s. Bulls and Cows is a pencil-and-paper game said to be over a century old, often traced to Britain.
 - [One Stroke](https://quietboard.org/games/one-stroke/): Draw every line without lifting your pen. Origin: Prussia, 1736. In 1736 the Swiss mathematician Leonhard Euler studied a puzzle from the town of Königsberg in Prussia: could a walker cross each of its seven bridges exactly once?
 
@@ -26,10 +20,8 @@
 - [Target Number](https://quietboard.org/games/target-number/): Reach the target with six numbers. Origin: France, 1965. This is the numbers round from the French TV game Des chiffres et des lettres, first broadcast in 1965, where it is called Le compte est bon (“the count is right”).
 - [Next in Line](https://quietboard.org/games/next-in-line/): Spot the rule and pick the next number. Origin: India & Italy, ancient. Number patterns are as old as counting.
 - [Number Pyramid](https://quietboard.org/games/number-pyramid/): Each brick is the sum of two below. Origin: Germany, school classic. Number pyramids, called Zahlenmauern (“number walls”) in Germany, are a favourite in primary-school maths there and in many other countries.
-- [Cages](https://quietboard.org/games/cages/): Latin squares with sums and products. Origin: Japan, 2004. Japanese maths teacher Tetsuya Miyamoto invented this kind of puzzle in 2004 to help his students practise arithmetic and logic together.
 - [Water Jugs](https://quietboard.org/games/water-jugs/): Measure exactly with odd jugs. Origin: Italy, 1500s. Pouring puzzles appear in the work of Italian mathematician Niccolò Tartaglia in the 1500s, who asked how to split 8 measures of wine fairly using jugs of 5 and 3.
 - [Chinese Rings](https://quietboard.org/games/chinese-rings/): Free every ring from the bar. Origin: China, ancient. Known in China as jiulianhuan (“nine linked rings”), the puzzle has been played there for centuries and was described in Europe by Gerolamo Cardano in 1550.
-- [Tchoukaillon](https://quietboard.org/games/tchoukaillon/): Sow every seed into the store. Origin: Central Asia. Tchoukaillon is a one-player puzzle based on Tchouka, a sowing game from Central Asia, part of the large mancala family of seed games.
 
 ## Sliding & shapes
 
