@@ -1087,6 +1087,41 @@
         if (bad.length) throw new Error(bad.join('; '));
         return w.localStorage.getItem('anagrams-solved') === '5' ? 'Round finished' : '';
       });
+      await playNew('Letter Wheel (fair wheels at every size, the rules, hint, answers and reaching the goal)', 'games/letter-wheel/', async (d, w) => {
+        const g = w.__wheel, bad = [], click = id => d.getElementById(id).click(), told = () => d.getElementById('msg').textContent;
+        const spell = word => { for (const c of word) { const b = [...d.querySelectorAll('#wheel .lw-tile')].find(x => !x.disabled && x.textContent === c); if (!b) throw new Error('no tile for ' + c + ' in ' + word); b.click(); } };
+        const { real, familiar } = g.words();
+        if (familiar.some(x => x.includes('S')) || !familiar.every(x => real.has(x)) || familiar.includes('GENOCIDE') || real.has('AVTTRE'.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 52) % 26 + 65)))) bad.push('the word lists');
+        for (const n of [5, 7, 8, 6]) {
+          for (let k = 0; k < 6; k++) { const m = g.make(n), all = [m.hub, ...m.ring].sort().join(''); if (m.ring.length !== n - 1 || m.list.length < g.enough[n] || !m.list.every(x => x.includes(m.hub) && x.length >= 3) || !m.list.some(x => [...x].sort().join('') === all)) bad.push('a wheel of ' + n); }
+          d.querySelector('#size [data-value="' + n + '"]').click();
+          if (g.state().letters.length !== n || d.querySelectorAll('#wheel .lw-tile').length !== n) bad.push('a board of ' + n);
+        }
+        const p = g.state();
+        spell(p.letters[0] + p.letters[1]); click('enter'); if (!/at least 3/.test(told())) bad.push('a short word');
+        click('back'); if (g.state().typed.length !== 1) bad.push('delete'); click('back');
+        const [hub, ...ring] = p.letters;
+        if (!ring.includes(hub)) { spell(ring.slice(0, 3)); click('enter'); if (!/middle letter/.test(told())) bad.push('a word without the hub'); click('mix'); }
+        const nonsense = [hub, ...g.state().letters.slice(1)].join('');
+        if (!real.has(nonsense)) { spell(nonsense); click('enter'); if (!/not in our word list/.test(told()) || g.state().found.length) bad.push('a made-up word'); }
+        click('mix');
+        for (let k = 0; k < 8 && !/That is a word/.test(told()); k++) click('hint');
+        click('enter'); if (g.state().found.length !== 1) bad.push('a word from hints');
+        spell(g.state().found[0]); click('enter'); if (!/already/.test(told()) || g.state().found.length !== 1) bad.push('the same word twice');
+        const left = g.known().filter(x => !g.state().found.includes(x)).sort((a, b) => b.length - a.length);
+        spell(left[0]); click('enter');
+        if (left[0].length === 6 && !/every letter/.test(told())) bad.push('the word with every letter');
+        for (const x of left.slice(1, g.state().goal - 1)) { spell(x); click('enter'); }
+        await sleep(1300);
+        const won = /Wheel solved/.test((d.querySelector('.win.show') || {}).textContent || '') && g.state().reached && w.localStorage.getItem('wheel-solved') === '1';
+        if (!won) bad.push('the win');
+        [...d.querySelectorAll('.win.show button')].find(b => /Keep going/.test(b.textContent)).click();
+        if (g.state().over || g.state().found.length !== g.state().goal) bad.push('keep going');
+        click('show');
+        if (!g.state().over || d.querySelectorAll('#list li').length !== g.known().length) bad.push('show answers');
+        if (bad.length) throw new Error([...new Set(bad)].join('; '));
+        return won ? 'Wheel solved' : '';
+      });
       await playNew('Maze', 'games/maze/', async (d, w) => {
         d.querySelector('#size [data-value="7"]').click(); await sleep(150);
         const cells = [...d.querySelectorAll('.mc')], N = 7;

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Letter Wheel: free to play, rules and history · The Quiet Board</title>
+  <meta name="theme-color" content="#F6F4EF">
+  <script>try{var t=localStorage.getItem('mg-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <!-- seo:start -->
+  <meta name="description" content="Letter Wheel (Newspapers, 1900s): Make words around the middle letter. Free to play online, no sign-up, with rules and history.">
+  <link rel="canonical" href="https://quietboard.org/games/letter-wheel/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Quiet Board">
+  <meta property="og:title" content="Letter Wheel · The Quiet Board">
+  <meta property="og:description" content="Letter Wheel (Newspapers, 1900s): Make words around the middle letter. Free to play online, no sign-up, with rules and history.">
+  <meta property="og:url" content="https://quietboard.org/games/letter-wheel/">
+  <meta property="og:image" content="https://quietboard.org/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Letter Wheel","url":"https://quietboard.org/games/letter-wheel/","description":"Make words around the middle letter. Nobody wrote down who made the first letter wheel.","genre":["Puzzle","Word games"],"applicationCategory":"Game","gamePlatform":"Web browser","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"image":"https://quietboard.org/icon-512.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"The Quiet Board","url":"https://quietboard.org/"},"audience":{"@type":"PeopleAudience","suggestedMinAge":6}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Quiet Board","item":"https://quietboard.org/"},{"@type":"ListItem","position":2,"name":"Word games","item":"https://quietboard.org/#words"},{"@type":"ListItem","position":3,"name":"Letter Wheel","item":"https://quietboard.org/games/letter-wheel/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you play Letter Wheel?","acceptedAnswer":{"@type":"Answer","text":"Make as many words as you can from the letters in the wheel. Every word must use the middle letter. Tap letters to build a word, then press Enter. Delete takes back the last letter. Words need at least 3 letters, and each letter in the wheel can be used once in a word. Any real English word counts. At least one word uses every letter. Find enough words to reach the goal and the wheel is solved. You can keep going after that. Mix moves the outer letters around. Hint puts one letter in place. Show answers ends the wheel and lists the well-known words you had left."}},{"@type":"Question","name":"Where does Letter Wheel come from?","acceptedAnswer":{"@type":"Answer","text":"Nobody wrote down who made the first letter wheel. It grew out of the much older habit of making anagrams, and it seems to have become a newspaper puzzle in the later part of the 1900s. The usual form has nine letters, with one in the hub and eight around it, and hides one word that uses them all. Newspapers in many countries still print one every day, next to the crossword. The wheels here are a little smaller, so that they fit a phone."}},{"@type":"Question","name":"Is Letter Wheel free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. Letter Wheel on The Quiet Board is free, works in any browser on a phone or computer, needs no account and keeps your best scores on your device."}}]}]}</script>
+  <!-- seo:end -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="The Quiet Board">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .lw-board { padding: 16px 12px 12px; background: var(--board); border-radius: calc(var(--radius) + 4px); }
+    .lw-typed { display: grid; place-items: center; min-height: 56px; margin: 0 auto 12px; max-width: 320px; border-bottom: 2px solid var(--line); font-size: 1.8rem; font-weight: 700; letter-spacing: .12em; line-height: 1; color: var(--text); }
+    .lw-wheel { position: relative; width: min(100%, 300px); aspect-ratio: 1; margin: 0 auto; }
+    .lw-wheel::before { content: ""; position: absolute; inset: 13%; border: 2px solid var(--line); border-radius: 50%; }
+    .lw-tile { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 62px; height: 62px; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--text); font: inherit; font-size: 1.6rem; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }
+    .lw-tile.hub { width: 76px; height: 76px; border-color: var(--lagoon); background: var(--lagoon-soft); color: var(--lagoon-ink); font-size: 2rem; }
+    .lw-tile:active { background: var(--lagoon-soft); }
+    .lw-tile.used { opacity: .3; cursor: default; }
+    .lw-acts { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
+    .lw-acts .btn { flex: 0 1 140px; margin: 0; }
+    .no { animation: lw-no .25s ease; }
+    @keyframes lw-no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .lw-msg { min-height: 1.5em; margin: 12px 0 8px; text-align: center; color: var(--muted); }
+    .lw-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; min-height: 34px; list-style: none; }
+    .lw-list li { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; }
+    .lw-list .new, .lw-list .whole.got { border-color: var(--lagoon); background: var(--lagoon-soft); color: var(--lagoon-ink); }
+    .lw-list .missed { border-style: dashed; background: none; color: var(--muted); font-weight: 400; }
+    @media (prefers-reduced-motion: reduce) { .no { animation: none; } }
+  </style>
+</head>
+<body data-game="letter-wheel">
+  <main class="wrap">
+    <div class="stats">
+      <span>Found <b id="count">0</b></span>
+      <span>Goal <b id="goal">7</b></span>
+      <span>Solved <b id="solved">0</b></span>
+    </div>
+
+    <div class="stage">
+      <div class="lw-board">
+        <div class="lw-typed empty" id="typed" aria-live="polite" data-no-i18n></div>
+        <div class="lw-wheel" id="wheel" data-no-i18n></div>
+        <div class="lw-acts">
+          <button class="btn ghost" id="back">Delete</button>
+          <button class="btn" id="enter">Enter</button>
+        </div>
+      </div>
+      <p class="lw-msg" id="msg" aria-live="polite"></p>
+      <ul class="lw-list" id="list" aria-label="Words found" data-no-i18n></ul>
+    </div>
+
+    <div class="controls">
+      <button class="btn ghost" id="mix" style="margin-left:0">Mix</button>
+      <button class="btn ghost" id="hint" style="margin-left:0">Hint</button>
+      <button class="btn ghost" id="show" style="margin-left:0">Show answers</button>
+    </div>
+    <div class="controls">
+      <div class="seg" id="size" role="group" aria-label="Wheel size">
+        <button data-value="5">5 letters</button>
+        <button data-value="6">6</button>
+        <button data-value="7">7</button>
+        <button data-value="8">8</button>
+      </div>
+      <button class="btn" id="new">New wheel</button>
+    </div>
+
+
+
+
+    <details class="howto">
+      <summary>How to play</summary>
+      <h3>Goal</h3>
+      <p>Make as many words as you can from the letters in the wheel. Every word must use the middle letter.</p>
+      <h3>How it works</h3>
+      <ul>
+        <li>Tap letters to build a word, then press Enter. Delete takes back the last letter.</li>
+        <li>Words need at least 3 letters, and each letter in the wheel can be used once in a word.</li>
+        <li>Any real English word counts. At least one word uses every letter.</li>
+        <li>Find enough words to reach the goal and the wheel is solved. You can keep going after that.</li>
+        <li>Mix moves the outer letters around. Hint puts one letter in place. Show answers ends the wheel and lists the well-known words you had left.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>Start with short words, then see if you can make them longer.</li>
+        <li>Try common endings such as ED, ER, ING and LY.</li>
+        <li>If you find one word, look for others made of the same letters.</li>
+        <li>There is no clock, so take a break and come back with fresh eyes.</li>
+      </ul>
+    </details>
+    <script>try{var g=document.body.dataset.game;if((parseInt(localStorage.getItem("seen-"+g),10)||0)<2)document.querySelector("details.howto").open=true}catch(e){}</script>
+    <section class="history" id="history"><h2>The history of Letter Wheel</h2>
+      <p>Nobody wrote down who made the first letter wheel. It grew out of the much older habit of making anagrams, and it seems to have become a newspaper puzzle in the later part of the 1900s. The usual form has nine letters, with one in the hub and eight around it, and hides one word that uses them all. Newspapers in many countries still print one every day, next to the crossword. The wheels here are a little smaller, so that they fit a phone.</p>
+    </section>
+  </main>
+  <script src="../../games.js"></script>
+  <script src="../../i18n.js"></script>
+  <script src="../../progress.js"></script>
+  <script src="../../shell.js"></script>
+  <script src="../../shared/words.js"></script>
+  <script src="../../shared/wheel.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

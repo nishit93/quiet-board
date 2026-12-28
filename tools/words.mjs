@@ -45,3 +45,20 @@ writeFileSync(new URL('../shared/words.js', import.meta.url), `// Word lists for
 // well-known words, and the remaining real words, each run together without spaces.
 window.MGWords = ${JSON.stringify(out)};
 `);
+
+// Letter Wheel: a player can type any word that fits in the wheel, so it also needs the longer words that the lists above leave out.
+// Its wheels are made from the easy words of 5 to 8 letters without an S.
+const cut = (s, n) => s.match(new RegExp(`.{${n}}`, 'g')) || [];
+const tally = w => { const a = new Uint8Array(26); for (const c of w) a[c.charCodeAt(0) - 97]++; return a; };
+const wheels = [6, 7, 8].flatMap(n => cut(out[n][0], n)).filter(w => !w.includes('s')).map(tally), wheel = {};
+for (const len of [6, 7, 8]) {
+  const have = new Set(out[len].flatMap(s => cut(s, len)));
+  const extra = real.filter(w => w.length === len && !w.includes('s') && !have.has(w)).filter(w => { const a = tally(w); return wheels.some(b => a.every((n, i) => n <= b[i])); });
+  const known = extra.filter(w => level[w] <= 35 && !grim(w));
+  wheel[len] = [known, extra.filter(w => !known.includes(w))].map(l => l.join(''));
+  console.log(len, 'letters for the wheel: known', known.length, 'other', extra.length - known.length);
+}
+writeFileSync(new URL('../shared/wheel.js', import.meta.url), `// More words for Letter Wheel, made by tools/words.mjs (licence: shared/words-license.txt). For each word length: well-known words, and
+// the remaining real words, each run together without spaces.
+window.MGWheelWords = ${JSON.stringify(wheel)};
+`);
