@@ -1,6 +1,6 @@
 # The Quiet Board
 
-> A calm collection of 45 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
+> A calm collection of 46 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
 
 ## Logic
 
@@ -59,5 +59,6 @@
 
 - [Word Ladder](https://quietboard.org/games/word-ladder/): Change one letter at a time. Origin: England, 1877. Lewis Carroll, who wrote Alice in Wonderland, invented this game on Christmas Day 1877 for two young friends who had asked him for riddles.
 - [Anagrams](https://quietboard.org/games/anagrams/): Unmix the letters to find the word. Origin: Ancient Greece. People have rearranged letters for well over two thousand years.
+- [Letter Crossword](https://quietboard.org/games/letter-crossword/): Fill a crossword from a few letters. Origin: USA, 1913. The first modern crossword was made by Arthur Wynne, a journalist from Liverpool, and printed in the New York World on 21 December 1913.
 - [Letter Wheel](https://quietboard.org/games/letter-wheel/): Make words around the middle letter. Origin: Newspapers, 1900s. Nobody wrote down who made the first letter wheel.
 - [Word Search](https://quietboard.org/games/word-search/): Find the hidden words in the grid. Origin: USA, 1968. The first word search is credited to Norman E.

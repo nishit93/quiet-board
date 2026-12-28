@@ -1478,6 +1478,7 @@ body[data-game="digit-span"] .stage { min-height: 148px; }
 body[data-game="odd-one-out"] .stage { min-height: 259px; }
 body[data-game="colour-word"] .stage { min-height: 133px; }
 body[data-game="word-search"] .stage { min-height: 259px; }
+body[data-game="letter-crossword"] .stage { min-height: 520px; }
 body[data-game="letter-wheel"] .stage { min-height: 540px; }
 body[data-game="anagrams"] .stage { min-height: 280px; }
 body[data-game="word-ladder"] .stage { min-height: 360px; }

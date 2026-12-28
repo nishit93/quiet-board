@@ -1122,6 +1122,43 @@
         if (bad.length) throw new Error([...new Set(bad)].join('; '));
         return won ? 'Wheel solved' : '';
       });
+      await playNew('Letter Crossword (sound crosswords at every size, wrong and extra words, hint, answers and a win)', 'games/letter-crossword/', async (d, w) => {
+        const g = w.__letterCrossword, bad = [], click = id => d.getElementById(id).click(), told = () => d.getElementById('msg').textContent;
+        const spell = word => { for (const c of word) { const b = [...d.querySelectorAll('#wheel .lc-tile')].find(x => !x.disabled && x.textContent === c); if (!b) throw new Error('no tile for ' + c + ' in ' + word); b.click(); } };
+        const { real, familiar } = g.words();
+        // Every run of letters in the grid, across and down, must be one of its words, and nothing else.
+        const sound = (m, n) => {
+          const p = m.plan, at = {}, runs = [], line = cells => { let r = ''; for (const c of [...cells, -1]) if (at[c]) r += at[c]; else { if (r.length > 1) runs.push(r); r = ''; } };
+          for (const x of p.words) x.cells.forEach((c, i) => { at[c] = at[c] && at[c] !== x.word[i] ? '?' : x.word[i]; });
+          for (let y = 0; y < p.h; y++) line(Array.from({ length: p.w }, (_, x) => y * p.w + x));
+          for (let x = 0; x < p.w; x++) line(Array.from({ length: p.h }, (_, y) => y * p.w + x));
+          return p.words.length === g.count[n] && p.w <= g.max && p.h <= g.max && runs.sort().join() === p.words.map(x => x.word).sort().join() && p.words.every(x => familiar.includes(x.word) && x.word.length >= 3);
+        };
+        for (const n of [4, 7, 6, 5]) {
+          for (let k = 0; k < 12; k++) if (!sound(g.make(n), n)) bad.push('a crossword of ' + n);
+          d.querySelector('#size [data-value="' + n + '"]').click();
+          if (d.querySelectorAll('#wheel .lc-tile').length !== n || !sound(g.state(), n)) bad.push('a board of ' + n);
+        }
+        const p = g.state(), list = p.plan.words.map(x => x.word), nonsense = p.letters.join('');
+        spell(p.letters.slice(0, 2)); click('enter'); if (!/at least 3/.test(told())) bad.push('a short word');
+        click('back'); click('back'); if (g.state().typed) bad.push('delete');
+        if (!real.has(nonsense)) { spell(nonsense); click('enter'); if (!/not in our word list/.test(told())) bad.push('a made-up word'); click('mix'); if (g.state().typed) bad.push('mix'); }
+        const have = [...p.letters].sort().join(''), inWheel = x => { let i = 0; for (const c of [...x].sort()) { i = have.indexOf(c, i); if (i < 0) return false; i++; } return true; };
+        const other = [...real].find(x => x.length >= 3 && x.length <= 5 && inWheel(x) && !list.includes(x));
+        if (other) { spell(other); click('enter'); if (g.state().extra.length !== 1 || !/not in this crossword/.test(told()) || g.state().open.length) bad.push('an extra word'); }
+        spell(list[0]); click('enter');
+        if (g.state().open.length !== list[0].length || d.querySelectorAll('#grid .on').length !== list[0].length) bad.push('a word in its place');
+        spell(list[0]); click('enter'); if (!/already/.test(told())) bad.push('the same word twice');
+        const before = g.state().open.length; click('hint'); if (g.state().open.length !== before + 1 || !g.state().helped) bad.push('hint');
+        click('show'); if (!g.state().over || d.querySelectorAll('#grid .lc-cell:not(.on)').length || w.localStorage.getItem('lettercross-solved')) bad.push('show answers');
+        click('new'); if (g.state().over || g.state().open.length) bad.push('a new crossword');
+        for (const x of g.state().plan.words) { if (g.state().over) break; spell(x.word); click('enter'); }
+        await sleep(1600);
+        const won = /Crossword finished/.test((d.querySelector('.win.show') || {}).textContent || '') && w.localStorage.getItem('lettercross-solved') === '1';
+        if (!won) bad.push('the win');
+        if (bad.length) throw new Error([...new Set(bad)].join('; '));
+        return 'Crossword finished';
+      });
       await playNew('Maze', 'games/maze/', async (d, w) => {
         d.querySelector('#size [data-value="7"]').click(); await sleep(150);
         const cells = [...d.querySelectorAll('.mc')], N = 7;
