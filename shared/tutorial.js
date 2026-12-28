@@ -19,7 +19,6 @@
 
   const STEPS = {
     'sudoku': [...keyThen('.cell|mid', '.key|4'), look('Each row, column and box must hold every number once.')],
-    'nonogram': [tap('Tap a square to fill it. The numbers say how many squares to fill in each line.', '.nc|mid'), drag('Drag across squares to fill several at once.', '.nc|0', '.nc|3')],
     'binary': [tap('Tap a circle: once for brown, twice for peach, three times to clear it.', '.b|mid'), look('No three of the same colour in a row, and each line has equal amounts of both.')],
     'tents': [tap('Tap a square to place a tent. Tap again for grass, and once more to clear it.', '.t|mid'), look('Every tree needs one tent beside it. Tents never touch each other.')],
     'mines': [tap('Tap a square to dig it. The number shows how many mines touch it.', '.m|mid'), hold('Press and hold a square to flag a mine. Or switch to Flag mode.', '.m|0')],
@@ -35,7 +34,6 @@
     'hanoi': [tap2('Tap a peg to lift its top disc, then tap another peg to put it down.', '.peg|0', '.peg|2'), look('Never put a bigger disc on a smaller one. Move the whole tower to the right peg.')],
     'huarong-dao': [swipe('Swipe a block towards the empty space to slide it.', '.piece|mid', [0.5, 0.85]), look('Slide the big block to the exit at the bottom.')],
     'traffic-jam': [swipe('Swipe a car along its lane. Cars only go forwards or backwards.', '.car|1', '.car|2'), look('Clear a path and drive the red car out of the exit.')],
-    'warehouse': [tap('Use the arrows to walk. Walk into a crate to push it.', '.dpad button|0'), look('Push every crate onto a spot. You can only push, never pull.')],
     'pentominoes': [tap2('Tap a piece in the tray, then tap a square in the box to drop it in.', '.piece-btn|0', '.bc|mid'), look('Turn or flip a piece first with the buttons. Fill the whole box.')],
     'peg-solitaire': [tap2('Tap a peg, then tap the ringed hole it can jump into.', '.hole|mid', '.hole|0'), look('The jumped peg is removed. Finish with as few pegs as you can.')],
     'block-fit': [drag('Drag a shape onto the board. You can also tap it, then tap a square.', '.bf-piece|1', '.bf-sq|27'), look('Fill a whole row or column and it clears. Keep going until nothing fits.')],

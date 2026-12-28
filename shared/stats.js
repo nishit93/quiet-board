@@ -16,7 +16,6 @@
   const names = o => ({ fmt: k => o[k] || k });
   const BEST = {
     'sudoku': { prefix: 'sudoku-best-', kind: 'time', lv: names({ mini: 'Mini', easy: 'Easy', medium: 'Medium', hard: 'Hard' }), order: ['mini', 'easy', 'medium', 'hard'] },
-    'nonogram': { prefix: 'nonogram-best-', kind: 'time', lv: grid },
     'binary': { prefix: 'binary-best-', kind: 'time', lv: grid },
     'tents': { prefix: 'tents-best-', kind: 'time', lv: grid },
     'mines': { prefix: 'mines-best-', kind: 'time', lv: names({ easy: 'Easy', medium: 'Medium', hard: 'Hard' }), order: ['easy', 'medium', 'hard'] },
@@ -25,7 +24,6 @@
     'chinese-rings': { prefix: 'rings-best-', kind: 'moves', lv: unit('rings') },
     'huarong-dao': { prefix: 'huarong-best-', kind: 'moves', lv: levelN },
     'traffic-jam': { prefix: 'traffic-best-', kind: 'moves', lv: levelN },
-    'warehouse': { prefix: 'warehouse-best-', kind: 'moves', lv: levelN },
     'water-jugs': { prefix: 'jugs-best-', kind: 'moves', lv: levelN },
     'pipes': { prefix: 'pipes-best-', kind: 'moves', lv: grid },
     'bulls-and-cows': { prefix: 'bulls-best-', kind: 'guesses', lv: unit('digits') },

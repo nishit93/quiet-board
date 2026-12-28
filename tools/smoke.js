@@ -44,11 +44,11 @@
       'mg-popular': JSON.stringify({ t: Date.now(), order: ['klondike', 'pyramid', 'sudoku'] }),
       'mg-progress': JSON.stringify({ state: { favourites: { golf: { on: true, t: 5 }, klondike: { on: true, t: 6 } }, bests: { 'golf-best': { v: 4, dir: 'min', t: 5 }, 'tripeaks-best': { v: 2, dir: 'min', t: 5 } }, stats: { 'plays-dabc123': 9, 'klondike-wins': 4 }, settings: { 'klondike-draw': { v: '3', t: 5 } }, days: ['2026-12-01'], lists: { l1: { name: 'Cards', games: ['golf', 'klondike', 'hanoi'], on: true, t: 5 }, l2: { name: 'Only cards', games: ['pyramid'], on: true, t: 5 } } } }),
     },
-    'player of the eight games removed in December 2026': {
-      ...LEGACY, 'recent': '["cages","lights-off","eight-queens","sudoku"]', 'cages-best-5': '61000', 'flood-best-12': '20', 'knight-best-5': '25', 'sky-best-5': '90000', 'futoshiki-best-5': '80000', 'tchouk-solved': '3', 'lvdone-lights-off': '["3","5"]',
+    'player of the ten games removed in December 2026': {
+      ...LEGACY, 'recent': '["cages","lights-off","eight-queens","sudoku"]', 'cages-best-5': '61000', 'flood-best-12': '20', 'knight-best-5': '25', 'sky-best-5': '90000', 'futoshiki-best-5': '80000', 'tchouk-solved': '3', 'nonogram-best-8': '70000', 'warehouse-best-2': '40', 'nonogram-n': '8', 'lvdone-lights-off': '["3","5"]',
       'mg-taste': JSON.stringify({ cages: { n: 20, t: Date.now() }, 'colour-flood': { n: 9, t: Date.now() }, sudoku: { n: 1, t: Date.now() } }),
-      'mg-popular': JSON.stringify({ t: Date.now(), order: ['skyscrapers', 'futoshiki', 'sudoku'] }),
-      'mg-progress': JSON.stringify({ state: { favourites: { cages: { on: true, t: 5 }, tchoukaillon: { on: true, t: 6 }, hanoi: { on: true, t: 7 } }, bests: { 'cages-best-5': { v: 61000, dir: 'min', t: 5 }, 'flood-best-12': { v: 20, dir: 'min', t: 5 }, 'hanoi-best-4': { v: 19, dir: 'min', t: 5 } }, stats: { 'plays-dabc123': 9 }, settings: { 'cages-n': { v: '5', t: 5 } }, days: ['2026-12-01'], lists: { l1: { name: 'Mine', games: ['futoshiki', 'knights-tour', 'hanoi'], on: true, t: 5 }, l2: { name: 'All gone', games: ['skyscrapers'], on: true, t: 5 } } } }),
+      'mg-popular': JSON.stringify({ t: Date.now(), order: ['nonogram', 'skyscrapers', 'futoshiki', 'sudoku'] }),
+      'mg-progress': JSON.stringify({ state: { favourites: { cages: { on: true, t: 5 }, nonogram: { on: true, t: 8 }, tchoukaillon: { on: true, t: 6 }, hanoi: { on: true, t: 7 } }, bests: { 'cages-best-5': { v: 61000, dir: 'min', t: 5 }, 'flood-best-12': { v: 20, dir: 'min', t: 5 }, 'hanoi-best-4': { v: 19, dir: 'min', t: 5 } }, stats: { 'plays-dabc123': 9 }, settings: { 'cages-n': { v: '5', t: 5 } }, days: ['2026-12-01'], lists: { l1: { name: 'Mine', games: ['futoshiki', 'warehouse', 'hanoi'], on: true, t: 5 }, l2: { name: 'All gone', games: ['skyscrapers'], on: true, t: 5 } } } }),
     },
     'damaged progress record': { ...LEGACY, 'mg-progress': '{oops', 'mg-player': 'nonsense', 'mg-device': '' },
     'progress record of the wrong shape': { ...LEGACY, 'mg-progress': JSON.stringify({ state: { favourites: 5, bests: [], days: 'x' } }) },
@@ -778,7 +778,7 @@
       check('Kid mode', 'the menu lists only games for children too', [...h.d.querySelectorAll('.drawer-item')].every(a => GAMES.find(g => a.getAttribute('href').includes('/' + g.id + '/')).kids));
       const sInput = h.d.getElementById('search'); sInput.value = 'sudoku'; sInput.dispatchEvent(new Event('input')); await sleep(100);
       const found1 = h.d.querySelectorAll('.item').length;
-      sInput.value = 'warehouse'; sInput.dispatchEvent(new Event('input')); await sleep(100);
+      sInput.value = 'pentominoes'; sInput.dispatchEvent(new Event('input')); await sleep(100);
       check('Kid mode', 'search finds children\'s games but not the others', found1 === 1 && !!h.d.querySelector('.empty'));
       sInput.value = ''; sInput.dispatchEvent(new Event('input'));
       h.d.querySelector('[data-sw="kid"]').click(); await sleep(500);
@@ -790,7 +790,7 @@
       const kOn = kh.d.querySelector('#size button[aria-pressed="true"]');
       check('Kid mode', 'a kids game starts on its easiest level', kOn && kOn.dataset.value === '3', kOn && kOn.dataset.value);
       kh.close();
-      const kn = await open('games/warehouse/', 500);
+      const kn = await open('games/pentominoes/', 500);
       check('Kid mode', 'a game for older players says so and offers a way back', !!kn.d.querySelector('.kidbar a') && !!kn.d.querySelector('.kidbar button'));
       kn.d.querySelector('.kidbar button').click();
       check('Kid mode', 'Play anyway dismisses the notice', !kn.d.querySelector('.kidbar'));

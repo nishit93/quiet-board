@@ -14,7 +14,6 @@ var SECTIONS = [
 var GAMES = [
   // Logic
   { id: 'sudoku', sec: 'logic', kids: true, name: 'Sudoku', origin: 'Japan, 1984', icon: '9', blurb: 'Fill the grid with 1 to 9.' },
-  { id: 'nonogram', sec: 'logic', kids: true, name: 'Nonogram', origin: 'Japan, 1987', icon: '▦', blurb: 'Reveal a picture from number clues.' },
   { id: 'binary', sec: 'logic', name: 'Binary', origin: 'Belgium, 2009', icon: '01', blurb: 'Fill the grid with two colours.' },
   { id: 'tents', sec: 'logic', name: 'Tents', origin: 'Netherlands, 1989', icon: '▲', blurb: 'Pitch a tent beside every tree.' },
   { id: 'mines', sec: 'logic', name: 'Mines', origin: 'USA, 1990', icon: '✱', blurb: 'Clear the field without a blast.' },
@@ -37,7 +36,6 @@ var GAMES = [
   { id: 'huarong-dao', sec: 'moves', kids: true, name: 'Huarong Dao', origin: 'China, early 1900s', icon: '▣', blurb: 'Slide the blocks to free the general.' },
   { id: 'traffic-jam', sec: 'moves', kids: true, name: 'Traffic Jam', origin: 'Japan, 1970s', icon: '▭', blurb: 'Clear a path for the red car.' },
   { id: 'maze', sec: 'moves', kids: true, name: 'Maze', origin: 'Crete, ancient', icon: '⌗', blurb: 'Find the way out of the maze.' },
-  { id: 'warehouse', sec: 'moves', name: 'Warehouse', origin: 'Japan, 1982', icon: '▢', blurb: 'Push every crate onto a spot.' },
   { id: 'pentominoes', sec: 'moves', name: 'Pentominoes', origin: 'England & USA, 1900s', icon: '⧉', blurb: 'Fit twelve shapes into a box.' },
   { id: 'peg-solitaire', sec: 'moves', name: 'Peg Solitaire', origin: 'France, 1697', icon: '⁘', blurb: 'Jump pegs until one is left.' },
   { id: '2048', sec: 'moves', name: '2048', origin: 'Italy, 2014', icon: '2048', blurb: 'Merge tiles to reach 2048.' },
@@ -76,7 +74,6 @@ var LEVELS = {
   'make-24': ['m24-level', null, '#level'],
   'memory': ['memory-size', 'memory-best-', '#size'],
   'mines': ['mines-level', 'mines-best-', '#level'],
-  'nonogram': ['nonogram-n', 'nonogram-best-', '#size'],
   'number-pyramid': ['pyramid-rows', null, '#size'],
   'pentominoes': ['pento-level', null, '#level'],
   'pipes': ['pipes-n', 'pipes-best-', '#size'],
@@ -85,7 +82,6 @@ var LEVELS = {
   'target-number': ['target-level', null, '#level'],
   'tents': ['tents-n', 'tents-best-', '#size'],
   'traffic-jam': ['traffic-level', 'traffic-best-', '#level'],
-  'warehouse': ['warehouse-level', 'warehouse-best-', '#level'],
   'water-jugs': ['jugs-level', 'jugs-best-', '#level'],
   'maze': ['maze-n', 'maze-best-', '#size'],
   'one-stroke': ['stroke-level', 'stroke-best-', '#level'],
@@ -102,7 +98,7 @@ var LEVELS = {
 
 // Suggested ages (from, to) for the games made for children. Shown as a badge, and used by Kid mode (kids: true).
 var AGES = {
-  'sudoku': [8, 11], 'nonogram': [7, 11], 'pipes': [6, 11],
+  'sudoku': [8, 11], 'pipes': [6, 11],
   'bulls-and-cows': [8, 11], 'magic-square': [8, 11], 'make-24': [8, 11], 'number-pyramid': [7, 11], 'water-jugs': [9, 11],
   '15-puzzle': [6, 11], 'hanoi': [6, 11], 'huarong-dao': [8, 11], 'traffic-jam': [6, 11],
   'memory': [4, 8], 'recall': [5, 9], 'schulte-table': [7, 11], 'grid-recall': [6, 10], 'digit-span': [8, 11],
@@ -114,7 +110,7 @@ GAMES.forEach(function (g) { if (g.kids) g.ages = AGES[g.id] || [6, 11]; });
 // Puzzle of the day: one game a day, the same puzzle for everyone (it is built from the date), on a fixed level.
 // Only games that build their puzzle when the page opens, with no timing involved, belong here. level is the value of the game's level button.
 var DAILY = [
-  { id: 'sudoku', level: 'medium', label: 'Medium' }, { id: 'nonogram', level: '8', label: '8×8' }, { id: 'binary', level: '6', label: '6×6' },
+  { id: 'sudoku', level: 'medium', label: 'Medium' }, { id: 'binary', level: '6', label: '6×6' },
   { id: 'tents', level: '8', label: '8×8' }, { id: 'pipes', level: '6', label: '6×6' },
   { id: 'number-pyramid', level: '4', label: '4 rows' }, { id: 'make-24', level: 'tricky', label: 'Tricky' }, { id: 'target-number', level: 'classic', label: 'Classic' },
   { id: '15-puzzle', level: '4', label: '4×4' },

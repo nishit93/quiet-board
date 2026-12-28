@@ -113,7 +113,7 @@ for (const g of GAMES) {
 // Home page: description, social tags, structured data, and a plain list of games for visitors and crawlers without scripts.
 {
   let html = read('index.html');
-  const description = `The Quiet Board is a calm collection of ${GAMES.length} free single-player puzzle and mind games from around the world: Sudoku, Tower of Hanoi, Nonogram, 2048 and more. No sign-up, plays in your browser.`;
+  const description = `The Quiet Board is a calm collection of ${GAMES.length} free single-player puzzle and mind games from around the world: Sudoku, Tower of Hanoi, Word Ladder, 2048 and more. No sign-up, plays in your browser.`;
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [

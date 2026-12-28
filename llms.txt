@@ -1,11 +1,10 @@
 # The Quiet Board
 
-> A calm collection of 40 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
+> A calm collection of 38 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
 
 ## Logic
 
 - [Sudoku](https://quietboard.org/games/sudoku/): Fill the grid with 1 to 9. Origin: Japan, 1984. The puzzle builds on Latin squares studied by Swiss mathematician Leonhard Euler in the 1700s.
-- [Nonogram](https://quietboard.org/games/nonogram/): Reveal a picture from number clues. Origin: Japan, 1987. In 1987 Japanese graphic editor Non Ishida won a competition with pictures made by lighting up skyscraper windows.
 - [Binary](https://quietboard.org/games/binary/): Fill the grid with two colours. Origin: Belgium, 2009. Belgian puzzle makers Peter De Schepper and Frank Coussement created this puzzle in 2009, using 0s and 1s, which is why it is often called a binary puzzle.
 - [Tents](https://quietboard.org/games/tents/): Pitch a tent beside every tree. Origin: Netherlands, 1989. Tents puzzles are usually credited to Leon Balmaekers in the Netherlands, around 1989.
 - [Mines](https://quietboard.org/games/mines/): Clear the field without a blast. Origin: USA, 1990. Grid games about hidden mines go back to mainframe games of the 1960s and 70s.
@@ -30,7 +29,6 @@
 - [Huarong Dao](https://quietboard.org/games/huarong-dao/): Slide the blocks to free the general. Origin: China, early 1900s. The puzzle retells a story from the Chinese classic Romance of the Three Kingdoms: the warlord Cao Cao, defeated at Red Cliffs, escapes through the narrow Huarong Pass guarded by the general Guan Yu.
 - [Traffic Jam](https://quietboard.org/games/traffic-jam/): Clear a path for the red car. Origin: Japan, 1970s. Sliding-car puzzles were popularised by Japanese puzzle master Nob Yoshigahara in the 1970s, and became a world-famous boxed puzzle in the 1990s.
 - [Maze](https://quietboard.org/games/maze/): Find the way out of the maze. Origin: Crete, ancient. Mazes are among the oldest puzzles.
-- [Warehouse](https://quietboard.org/games/warehouse/): Push every crate onto a spot. Origin: Japan, 1982. Crate-pushing puzzles come from a 1982 Japanese computer game by Hiroyuki Imabayashi, whose name means “warehouse keeper”.
 - [Pentominoes](https://quietboard.org/games/pentominoes/): Fit twelve shapes into a box. Origin: England & USA, 1900s. English puzzle writer Henry Dudeney used pentomino-shaped pieces in 1907.
 - [Peg Solitaire](https://quietboard.org/games/peg-solitaire/): Jump pegs until one is left. Origin: France, 1697. The earliest record is a 1697 French engraving showing a princess at the court of Louis XIV playing the game.
 - [2048](https://quietboard.org/games/2048/): Merge tiles to reach 2048. Origin: Italy, 2014. Italian developer Gabriele Cirulli, then 19, made 2048 over a weekend in March 2014 and released it for free.
