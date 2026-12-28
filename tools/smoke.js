@@ -933,6 +933,50 @@
         if (bad.length) throw new Error(bad.join('; '));
         return +w.localStorage.getItem('dropmerge-best') > 0 ? 'Played' : '';
       });
+      await playNew('Block Fit (placing, crossing lines, undo, tapping and dragging, a fair deal and the end)', 'games/block-fit/', async (d, w) => {
+        const g = w.__blockFit, bad = [], one = g.shapes.findIndex(s => s.cells.length === 1), bar = g.shapes.findIndex(s => s.w === 4 && s.h === 1), big = g.shapes.findIndex(s => s.cells.length === 9);
+        const empty = () => new Array(64).fill(0), sqs = () => [...d.querySelectorAll('.bf-sq')];
+        // One square that finishes a row and a column at the same time.
+        const cross = empty(); for (let k = 0; k < 8; k++) { if (k !== 3) cross[3 * 8 + k] = 1; if (k !== 3) cross[k * 8 + 3] = 1; }
+        g.load({ board: cross.slice(), tray: [one, one, one] }); g.place(0, 3, 3);
+        if (g.state().board.some(Boolean) || g.state().score !== 41) bad.push('a crossing row and column: score ' + g.state().score);
+        d.getElementById('undo').click();
+        if (g.state().board.filter(Boolean).length !== 14 || g.state().score !== 0 || g.state().tray[0] !== one) bad.push('undo');
+        if (g.place(0, 3, 4) || g.place(0, 8, 0) || g.place(0, -1, 0)) bad.push('a shape was placed on a filled square or off the board');
+        // Tap a shape, then a square.
+        g.load({ board: empty(), tray: [bar, one, one] });
+        d.querySelectorAll('.bf-piece')[0].click(); sqs()[7].click();
+        if (g.state().board.slice(4, 8).filter(Boolean).length !== 4) bad.push('tap to place: ' + g.state().board.slice(0, 8));
+        // Drag a shape with a mouse.
+        g.load({ board: empty(), tray: [big, one, one] });
+        const from = d.querySelectorAll('.bf-piece')[0].getBoundingClientRect(), to = sqs()[4 * 8 + 4].getBoundingClientRect();
+        const ev = (type, el, x, y) => el.dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', button: 0, clientX: x, clientY: y }));
+        ev('pointerdown', d.querySelectorAll('.bf-piece')[0], from.left + 40, from.top + 40);
+        ev('pointermove', w, from.left + 40, from.top - 30); ev('pointermove', w, to.left + to.width / 2, to.top + to.height / 2);
+        if (d.querySelectorAll('.bf-sq.aim').length !== 9) bad.push('dragging shows where the shape lands: ' + d.querySelectorAll('.bf-sq.aim').length);
+        ev('pointerup', w, to.left + to.width / 2, to.top + to.height / 2);
+        const want = []; for (let r = 3; r < 6; r++) for (let c = 3; c < 6; c++) want.push(r * 8 + c);
+        if (!want.every(i => g.state().board[i]) || g.state().score !== 9 || d.querySelector('.bf-ghost')) bad.push('drag to place');
+        // Whole games played at random: a fresh deal always has room, and the end is only called when nothing fits.
+        let longest = 0;
+        for (let game = 0; game < 12; game++) {
+          d.getElementById('new').click();
+          for (let k = 0; k < 400 && !g.state().over; k++) {
+            const can = [0, 1, 2].map(i => [i, g.spots(i)]).filter(x => x[1].length);
+            if (!can.length) { bad.push('stuck without being told'); break; }
+            const t0 = w.performance.now(), [i, list] = can[Math.floor(Math.random() * can.length)];
+            g.place(i, ...list[Math.floor(Math.random() * list.length)]);
+            longest = Math.max(longest, w.performance.now() - t0);
+          }
+          if (g.state().over && [0, 1, 2].some(i => g.spots(i).length)) bad.push('ended too early');
+        }
+        if (longest > 400) bad.push('a move took ' + Math.round(longest) + ' ms');
+        const tight = empty().map((_, i) => ((Math.floor(i / 8) + i) % 2 ? 1 : 0)); tight[1] = 0;
+        g.load({ board: tight, tray: [one, big, big] }); g.place(0, 0, 1); await sleep(1100);
+        if (!g.state().over || !/No room left/.test((d.querySelector('.win.show') || { textContent: '' }).textContent)) bad.push('the end was not noticed');
+        if (bad.length) throw new Error(bad.join('; '));
+        return +w.localStorage.getItem('blockfit-best') > 0 ? 'Played' : '';
+      });
       await playNew('Maze', 'games/maze/', async (d, w) => {
         d.querySelector('#size [data-value="7"]').click(); await sleep(150);
         const cells = [...d.querySelectorAll('.mc')], N = 7;

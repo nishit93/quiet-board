@@ -321,7 +321,7 @@
         let mo = null;
         try {
           // Games where a first tap only selects something (and the real action is typing or a second tap) ignore attribute-only changes.
-          const SELECT_FIRST = ['sudoku', 'futoshiki', 'skyscrapers', 'cages', 'magic-square', 'number-pyramid', 'make-24', 'target-number', 'pentominoes'];
+          const SELECT_FIRST = ['sudoku', 'futoshiki', 'skyscrapers', 'cages', 'magic-square', 'number-pyramid', 'make-24', 'target-number', 'block-fit', 'pentominoes'];
           const watchAttrs = !SELECT_FIRST.includes(game.id);
           mo = new MutationObserver(muts => { if (muts.some(m => m.type === 'characterData' || (m.type === 'childList' && (m.addedNodes.length || m.removedNodes.length)) || (watchAttrs && m.type === 'attributes'))) begin(); });
           mo.observe(stage, { childList: true, subtree: true, characterData: true, attributes: watchAttrs, attributeFilter: watchAttrs ? ['class', 'style', 'aria-pressed', 'data-on', 'data-v'] : undefined });
@@ -548,7 +548,7 @@
     document.head.append(s);
   }
   // A player who already has scores for this game has plainly learned it.
-  const OLD_SCORE_KEYS = { '2048': ['2048-best'], 'drop-and-merge': ['dropmerge-best'], 'peg-solitaire': ['pegs-best'], 'recall': ['sequence-best'], 'grid-recall': ['recall-grid-best'], 'digit-span': ['span-best-forward', 'span-best-backward'], 'eight-queens': ['queens-found-5', 'queens-found-6', 'queens-found-8'] };
+  const OLD_SCORE_KEYS = { '2048': ['2048-best'], 'drop-and-merge': ['dropmerge-best'], 'block-fit': ['blockfit-best'], 'peg-solitaire': ['pegs-best'], 'recall': ['sequence-best'], 'grid-recall': ['recall-grid-best'], 'digit-span': ['span-best-forward', 'span-best-backward'], 'eight-queens': ['queens-found-5', 'queens-found-6', 'queens-found-8'] };
   const tutorialDone = () => {
     if (store.get(`tut-done-${game.id}`) === '1' || wonLevels().length) return true;
     if ((OLD_SCORE_KEYS[game.id] || []).some(k => store.get(k) != null)) return true;
@@ -731,6 +731,7 @@
       warehouse: C => r(38, 38, 84, 84, 'O', C, 10) + ln('M38 38l84 84M122 38L38 122', C, 4) + c(124, 124, 9, 'D', C),
       pentominoes: C => r(38, 34, 40, 40, 'D', C, 8) + r(82, 34, 40, 40, 'D', C, 8) + r(38, 78, 40, 40, 'D', C, 8) + r(82, 78, 40, 40, 'L', C, 8),
       'peg-solitaire': C => [[80, 42], [58, 80], [102, 80], [80, 118], [80, 80]].map(([x, y], i) => c(x, y, 16, i === 4 ? 'O' : 'D', C)).join(''),
+      'block-fit': C => r(32, 92, 28, 28, 'D', C, 7) + r(64, 92, 28, 28, 'D', C, 7) + r(96, 92, 28, 28, 'M', C, 7) + r(32, 60, 28, 28, 'D', C, 7) + r(80, 28, 28, 28, 'O', C, 7) + r(80, 60, 28, 28, 'O', C, 7),
       'drop-and-merge': C => r(34, 96, 32, 32, 'D', C, 8) + r(70, 96, 32, 32, 'M', C, 8) + r(106, 96, 22, 32, 'L', C, 8) + r(34, 60, 32, 32, 'M', C, 8) + r(70, 26, 32, 32, 'W', C, 8) + ln('M86 66v20M78 79l8 8 8-8', C, 4),
       2048: C => r(34, 34, 44, 44, 'D', C, 9) + r(82, 34, 44, 44, 'M', C, 9) + r(34, 82, 44, 44, 'L', C, 9) + r(82, 82, 44, 44, 'O', C, 9),
       memory: C => r(34, 34, 40, 52, 'D', C, 9) + r(86, 34, 40, 52, 'O', C, 9) + r(86, 94, 40, 40, 'D', C, 9),

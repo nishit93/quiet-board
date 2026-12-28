@@ -46,6 +46,7 @@
     'warehouse': [tap('Use the arrows to walk. Walk into a crate to push it.', '.dpad button|0'), look('Push every crate onto a spot. You can only push, never pull.')],
     'pentominoes': [tap2('Tap a piece in the tray, then tap a square in the box to drop it in.', '.piece-btn|0', '.bc|mid'), look('Turn or flip a piece first with the buttons. Fill the whole box.')],
     'peg-solitaire': [tap2('Tap a peg, then tap the ringed hole it can jump into.', '.hole|mid', '.hole|0'), look('The jumped peg is removed. Finish with as few pegs as you can.')],
+    'block-fit': [drag('Drag a shape onto the board. You can also tap it, then tap a square.', '.bf-piece|1', '.bf-sq|27'), look('Fill a whole row or column and it clears. Keep going until nothing fits.')],
     'drop-and-merge': [tap('Tap a column to drop your number there.', '.dm-col|mid'), look('Equal numbers that touch join into one twice as big. Keep going until the board is full.')],
     '2048': [swipe('Swipe up, down, left or right. Every tile slides that way.', [0.7, 0.5], [0.3, 0.5]), look('When two tiles with the same number touch, they merge. Make 2048.')],
     'memory': [tap2('Tap a card to flip it, then tap a second card to look for its match.', '.card-m|0', '.card-m|5'), look('Matching cards stay face up. Find every pair.')],

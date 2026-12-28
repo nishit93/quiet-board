@@ -1,6 +1,6 @@
 # The Quiet Board
 
-> A calm collection of 41 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
+> A calm collection of 42 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
 
 ## Logic
 
@@ -43,6 +43,7 @@
 - [Peg Solitaire](https://quietboard.org/games/peg-solitaire/): Jump pegs until one is left. Origin: France, 1697. The earliest record is a 1697 French engraving showing a princess at the court of Louis XIV playing the game.
 - [2048](https://quietboard.org/games/2048/): Merge tiles to reach 2048. Origin: Italy, 2014. Italian developer Gabriele Cirulli, then 19, made 2048 over a weekend in March 2014 and released it for free.
 - [Drop and Merge](https://quietboard.org/games/drop-and-merge/): Drop numbers and join the equal ones. Origin: Puzzle classic, 2010s. This game brings together two older ideas.
+- [Block Fit](https://quietboard.org/games/block-fit/): Fit the shapes and clear full lines. Origin: Puzzle classic, 2010s. Fitting shapes made of squares into a box is a puzzle from the early 1900s, and the mathematician Solomon Golomb gave such shapes the name polyominoes in the 1950s.
 
 ## Memory & focus
 

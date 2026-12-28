@@ -43,6 +43,10 @@
       'Face-down card': 'उलटा पत्ता', 'Face-down': 'उलटा', 'Delete': 'मिटाएँ', 'Backspace': 'मिटाएँ',
 
       // ---- messages while playing
+      'Drag a shape onto the board, or tap it and then tap a square.': 'आकार को खींचकर बोर्ड पर रखिए, या उसे दबाकर फिर कोई खाना दबाइए।',
+      'Now tap a square on the board.': 'अब बोर्ड पर कोई खाना दबाइए।', 'It does not fit there.': 'यह वहाँ नहीं बैठता।', 'Placed': 'रख दिया',
+      'Drag a shape onto the board. You can also tap it, then tap a square.': 'आकार को खींचकर बोर्ड पर रखिए। चाहें तो उसे दबाइए, फिर कोई खाना दबाइए।',
+      'Fill a whole row or column and it clears. Keep going until nothing fits.': 'पूरी रो या कॉलम भरिए, वह साफ़ हो जाएगा। जब तक कुछ बैठता रहे, खेलते रहिए।',
       'Drop': 'गिराइए', 'No room left': 'अब जगह नहीं बची',
       'Tap a column to drop your number there.': 'कोई कॉलम दबाइए, आपका नंबर वहाँ गिर जाएगा।',
       'Equal numbers that touch join into one twice as big. Keep going until the board is full.': 'छूने वाले एक जैसे नंबर जुड़कर दोगुने हो जाते हैं। बोर्ड भरने तक खेलते रहिए।',
@@ -236,6 +240,8 @@
       [/^(\d+) piles? left$/, '$1 ढेर बचे'],
       [/^Score (\d+)$/, 'स्कोर $1'],
       [/^Score (\d+)\. Keep going for a higher score\?$/, 'स्कोर $1। और ज़्यादा स्कोर के लिए आगे खेलें?'],
+      [/^A line cleared: (\d+) points\.$/, 'एक लाइन साफ़: $1 अंक।'], [/^(\d+) lines cleared: (\d+) points\.$/, '$1 लाइनें साफ़: $2 अंक।'],
+      [/^(300|1000) points$/, '$1 अंक'], [/^Shape (\d), (\d) squares$/, 'आकार $1, $2 खाने'],
       [/^You made (256|1024)$/, 'आपने $1 बना लिया'], [/^Column (\d)$/, 'कॉलम $1'],
       [/^Final score (\d+)\.$/, 'आख़िरी स्कोर $1।'],
       [/^(\d+) moves, the fewest possible\.$/, '$1 चालें, यानी जितनी कम हो सकती थीं।'],
