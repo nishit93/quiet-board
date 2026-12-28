@@ -126,7 +126,7 @@
       w.location.hash = '#math'; await sleep(300);
       check('Home features', 'every section opens its own list', d.querySelectorAll('.item').length === GAMES.filter(g => g.sec === 'math').length);
       w.location.hash = '#all'; await sleep(300);
-      const s = d.getElementById('search'); s.value = 'solitaire'; s.dispatchEvent(new Event('input')); await sleep(150);
+      const s = d.getElementById('search'); s.value = 'number'; s.dispatchEvent(new Event('input')); await sleep(150);
       check('Home features', 'search finds games', d.querySelectorAll('.item').length >= 3);
       s.value = 'zzzz'; s.dispatchEvent(new Event('input')); await sleep(100);
       check('Home features', 'search says so when nothing matches', !!d.querySelector('.empty'));
@@ -826,7 +826,7 @@
       m.close();
 
       // stats page
-      seed({ ...LEGACY, 'mg-progress': JSON.stringify({ state: { favourites: {}, bests: { 'sudoku-best-easy': { v: 210000, dir: 'min', t: 5 }, 'hanoi-best-4': { v: 19, dir: 'min', t: 5 }, '2048-best': { v: 2200, dir: 'max', t: 5 } }, stats: { 'plays-dabc123': 3, 'klondike-wins': 2 }, settings: {}, days: ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-07'] } }) });
+      seed({ ...LEGACY, 'mg-progress': JSON.stringify({ state: { favourites: {}, bests: { 'sudoku-best-easy': { v: 210000, dir: 'min', t: 5 }, 'hanoi-best-4': { v: 19, dir: 'min', t: 5 }, '2048-best': { v: 2200, dir: 'max', t: 5 } }, stats: { 'plays-dabc123': 3, 'pento-solved': 2, 'klondike-wins': 7, 'freecells-wins': 7 }, settings: {}, days: ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-07'] } }) });
       let h = await open('', 700);
       h.w.location.hash = '#stats'; await until(() => h.d.querySelector('.stat-tile'), 10000);
       const tiles = [...h.d.querySelectorAll('.st-num')].map(b => b.textContent);
@@ -834,7 +834,8 @@
       check('Stats', 'it opens with the streak as one big number', !!h.d.querySelector('.st-big .st-num'));
       check('Stats', 'it shows a calendar of recent days', !!h.d.querySelector('.cal') && h.d.querySelectorAll('.cal i').length > 90);
       const text = h.d.getElementById('view').textContent;
-      check('Stats', 'best results are shown in plain words: a time, moves, a score and wins', /Sudoku/.test(text) && /3:30/.test(text) && /19 moves/.test(text) && /2200/.test(text) && /Klondike/.test(text) && /2\b/.test(text), text.slice(0, 300));
+      check('Stats', 'best results are shown in plain words: a time, moves, a score and wins', /Sudoku/.test(text) && /3:30/.test(text) && /19 moves/.test(text) && /2200/.test(text) && /Pentominoes/.test(text) && /2 won/.test(text), text.slice(0, 900));
+      check('Stats', 'games that were removed do not show up', !/Klondike|Free Cells|7 won|undefined/.test(text), text.slice(0, 900));
       h.close();
       seed({});
       h = await open('#stats', 900);

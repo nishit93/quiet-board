@@ -49,7 +49,7 @@
     'word-search': { prefix: 'wordsearch-best-', kind: 'moves', lv: grid },
   };
   // Games that only count wins.
-  const COUNTS = { 'number-pyramid': 'pyramid-solved', 'pentominoes': 'pento-solved', 'target-number': 'target-solved', 'tchoukaillon': 'tchouk-solved', 'free-cells': 'freecells-wins' };
+  const COUNTS = { 'number-pyramid': 'pyramid-solved', 'pentominoes': 'pento-solved', 'target-number': 'target-solved', 'tchoukaillon': 'tchouk-solved' };
 
   const show = (kind, v) => {
     switch (kind) {
@@ -62,8 +62,6 @@
       case 'pattern': return `${v} in a row`;
       case 'level': return `Level ${v}`;
       case 'digits': return `${v} digits`;
-      case 'cardsleft': return `${v} left`;
-      case 'piles': return `${v} pile${v === 1 ? '' : 's'}`;
       case 'pegsleft': return `${v} left`;
       case 'streak': return `${v} in a row`;
       case 'steps': return `${v} steps`;
