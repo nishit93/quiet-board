@@ -52,21 +52,12 @@
     'schulte-table': [tap('Tap the numbers in order, 1, then 2, then 3, as fast as you can.', '.sn|0'), look('The next number to find is shown above the table.')],
     'grid-recall': [look('Press Start. Some squares glow for a moment.'), tap('Then tap every square that glowed, in any order.', '.g|3')],
     'digit-span': [look('Press Start. Digits appear one at a time. Remember them.'), tap2('Then type them back with the keypad and press Done.', '.key|1', '.key|2')],
-    'klondike': [tap('Tap a card to send it where it fits. Tap the pile to turn over new cards.', '.card|mid'), look('Build down in alternating colours. Move every card to the four home piles.')],
-    'pyramid': [tap2('Tap two free cards that add up to 13 to remove them.', '.card|0', '.card|1'), look('A King is 13 on its own. Tap the pile for more cards.')],
-    'golf': [tap('Tap the bottom card of a column if it is one higher or lower than the pile.', '.card|mid'), look('Stuck? Tap the stock for a new card. Clear every column.')],
-    'accordion': [tap('Tap a card. It moves onto the card just before it, or three before, if the suit or number matches.', '.card|mid'), look('Fold the deck into as few piles as you can.')],
-    'tripeaks': [tap('Tap a face-up card on the peaks that is one higher or lower than the pile.', '.card|mid'), look('Stuck? Tap the stock for a new card. Clear all three peaks.')],
-    'calculation': [tap('Tap a home row to play your card there if it fits. Otherwise tap a pile below to put it away.', '.card|0'), look('Each row climbs by a different step. Complete all four.')],
-    'monte-carlo': [tap2('Tap two cards of the same number that touch, even corner to corner.', '.card|0', '.card|1'), look('Then tap Fill gaps to slide the cards together and deal new ones.')],
-    'mahjong-solitaire': [tap2('Tap two matching free tiles to remove them.', '.tile|0', '.tile|1'), look('A tile is free when nothing is on top and its left or right side is open.')],
     'maze': [swipe('Swipe across the maze to run along a corridor. You stop at a fork.', [0.2, 0.2], [0.8, 0.2]), tap('Or tap a square right next to your dot to step there.', '.mc|1'), look('Reach the peach square in the far corner.')],
     'one-stroke': [tap('Tap any point to start, then tap a glowing point to draw a line to it.', '.nd|0'), look('Draw every line once, without lifting your pen. Tap the last point to step back.')],
     'next-in-line': [tap('Look at how the numbers change, then tap the one that comes next.', '.opt|0'), look('A wrong answer ends the run, so take your time.')],
     'odd-one-out': [tap('Tap the square whose shade is a little different.', '.sq|1'), look('Each right answer makes the grid bigger and the difference smaller.')],
     'colour-word': [tap('Tap the colour the word is written in, not the word itself.', '.ckey|1'), look('There is no clock. Ten rounds make a game.')],
     'word-search': [drag('Press on a word\'s first letter and drag to its last letter.', '.wc|0', '.wc|3'), tap2('Or tap its first letter, then tap its last.', '.wc|8', '.wc|11'), look('Find every word on the list.')],
-    'free-cells': [tap('Tap a card: it goes home, onto a column where it fits, or into a free cell.', '.card|mid'), look('Build down in alternating colours. Move all 52 cards to the home piles.')],
   };
 
   let token = 0;

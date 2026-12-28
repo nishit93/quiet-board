@@ -37,6 +37,12 @@
       ...LEGACY,
       'mg-progress': JSON.stringify({ state: { favourites: { sudoku: { on: true, t: 5 } }, bests: { 'hanoi-best-4': { v: 19, dir: 'min', t: 5 } }, stats: { 'plays-dabc123': 3 }, settings: {}, days: ['2026-10-01'] } }),
     },
+    'player whose favourites, lists and history are removed games (card games, Find it)': {
+      ...LEGACY, 'recent': '["klondike","golf","hide-and-seek","sudoku"]', 'golf-best': '4', 'klondike-draw': '3', 'seen-golf': '3',
+      'mg-taste': JSON.stringify({ klondike: { n: 20, t: Date.now() }, golf: { n: 9, t: Date.now() }, sudoku: { n: 1, t: Date.now() } }),
+      'mg-popular': JSON.stringify({ t: Date.now(), order: ['klondike', 'pyramid', 'sudoku'] }),
+      'mg-progress': JSON.stringify({ state: { favourites: { golf: { on: true, t: 5 }, klondike: { on: true, t: 6 } }, bests: { 'golf-best': { v: 4, dir: 'min', t: 5 }, 'tripeaks-best': { v: 2, dir: 'min', t: 5 } }, stats: { 'plays-dabc123': 9, 'klondike-wins': 4 }, settings: { 'klondike-draw': { v: '3', t: 5 } }, days: ['2026-12-01'], lists: { l1: { name: 'Cards', games: ['golf', 'klondike', 'hanoi'], on: true, t: 5 }, l2: { name: 'Only cards', games: ['pyramid'], on: true, t: 5 } } } }),
+    },
     'damaged progress record': { ...LEGACY, 'mg-progress': '{oops', 'mg-player': 'nonsense', 'mg-device': '' },
     'progress record of the wrong shape': { ...LEGACY, 'mg-progress': JSON.stringify({ state: { favourites: 5, bests: [], days: 'x' } }) },
   };
@@ -177,7 +183,7 @@
       const f1 = await open('#foryou', 800);
       const hrefs = [...f1.d.querySelectorAll('#view .item-link')].map(a => a.getAttribute('href'));
       check('For you', 'a Hanoi player is offered close games they have not played, such as the 15-Puzzle, and not Hanoi itself', hrefs.some(h => /15-puzzle/.test(h)) && !hrefs.some(h => /\/hanoi\//.test(h)), hrefs.join());
-      check('For you', 'far-away games (cards, memory) stay below the cutoff', !hrefs.some(h => /klondike|memory|accordion/.test(h)), hrefs.join());
+      check('For you', 'far-away games (memory) stay below the cutoff', !hrefs.some(h => /\/memory\/|digit-span/.test(h)), hrefs.join());
       check('For you', 'each suggestion says what it is like', /Like Tower of Hanoi/.test(f1.d.querySelector('#view').textContent));
       f1.close();
       seed({});
@@ -205,7 +211,7 @@
       check('Theme', 'tapping again goes back', th.w.getComputedStyle(th.d.body).backgroundColor === before);
       th.close();
       seed({ 'mg-theme': 'dark' });
-      const td = await open('games/golf/', 600);
+      const td = await open('games/peg-solitaire/', 600);
       check('Theme', 'a chosen theme applies to game pages too, from the first paint', td.d.documentElement.getAttribute('data-theme') === 'dark' && /rgb\(1[0-9], 2[0-9], 3[0-9]\)/.test(td.w.getComputedStyle(td.d.body).backgroundColor), td.w.getComputedStyle(td.d.body).backgroundColor);
       td.close();
       seed({ 'mg-theme': 'banana' });
@@ -392,7 +398,7 @@
     // 3j. The global ranking: a new visitor sees the most loved games first; a player's own taste takes over as they play; damaged data is ignored.
     if (!lenient) {
       const firstOf = (d, shelf) => { const a = d.querySelector('.shelf[data-shelf="' + shelf + '"] .gname'); return a ? a.textContent.trim() : ''; };
-      const order = ['hanoi', 'sudoku', 'golf'];
+      const order = ['hanoi', 'sudoku', 'peg-solitaire'];
       seed({ 'mg-popular': JSON.stringify({ t: Date.now(), order }) });
       const gp = await open('', 700);
       check('Global ranking', 'a new visitor sees the most loved game first in its shelf', firstOf(gp.d, 'moves') === 'Tower of Hanoi' && firstOf(gp.d, 'logic') === 'Sudoku', firstOf(gp.d, 'moves') + ' / ' + firstOf(gp.d, 'logic'));
@@ -436,7 +442,7 @@
       at.close();
 
       seed({ 'mg-usage': JSON.stringify({ c: {}, e: [], o: { k: 'hanoi.4' } }) });
-      const left = await open('games/golf/', 400);
+      const left = await open('games/peg-solitaire/', 400);
       u = usageOf(left.w);
       check('Attempts', 'a puzzle left open when the page closed counts as given up on the next visit', u.c['a.hanoi.4'] === 1 && !u.o, JSON.stringify(u));
       left.close();
@@ -516,19 +522,19 @@
     // 5. Favourites and scores from inside a game.
     if (!lenient) {
       seed({});
-      const a = await open('games/golf/', 500);
+      const a = await open('games/peg-solitaire/', 500);
       const btn = a.d.querySelector('.fav-btn');
       btn.click(); await sleep(100);
-      check('Inside a game', 'the heart toggles and remembers', btn.getAttribute('aria-pressed') === 'true' && a.w.MGProgress.isFav('golf'));
+      check('Inside a game', 'the heart toggles and remembers', btn.getAttribute('aria-pressed') === 'true' && a.w.MGProgress.isFav('peg-solitaire'));
       a.w.MG.store.set('hanoi-best-5', '40'); a.w.MG.store.set('hanoi-best-5', '33'); a.w.MG.store.set('hanoi-best-5', '45');
       check('Inside a game', 'only the better score is kept', a.w.MGProgress._state().bests['hanoi-best-5'].v === 33);
       a.d.querySelector('.menu-btn').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       check('Inside a game', 'opening the menu does not count as playing', a.w.MGProgress.summary().plays === 0);
-      a.d.querySelector('.card').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      a.d.querySelector('.hole:not(.off)').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       check('Inside a game', 'a real tap counts one play', a.w.MGProgress.summary().plays === 1);
       a.close();
-      const b = await open('games/golf/', 500);
-      check('Inside a game', 'it is all still there after reopening', b.w.MGProgress.isFav('golf') && b.d.querySelector('.fav-btn').getAttribute('aria-pressed') === 'true');
+      const b = await open('games/peg-solitaire/', 500);
+      check('Inside a game', 'it is all still there after reopening', b.w.MGProgress.isFav('peg-solitaire') && b.d.querySelector('.fav-btn').getAttribute('aria-pressed') === 'true');
       b.close();
     }
 
@@ -536,18 +542,18 @@
     if (!lenient && apiUnderTest) {
       const authed = code => ({ headers: { authorization: `Bearer ${code}` } });
       seed({ 'mg-api': apiUnderTest, 'mg-usage-off': '1' });   // usage counting is off so test runs never reach the real dashboard
-      const a = await open('games/golf/', 600);
+      const a = await open('games/peg-solitaire/', 600);
       a.d.querySelector('.fav-btn').click();
-      a.d.querySelector('.card').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      a.d.querySelector('.hole:not(.off)').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       a.w.MG.store.set('hanoi-best-5', '33');
-      a.w.MGProgress.createList('Smoke list', 'golf');
+      a.w.MGProgress.createList('Smoke list', 'peg-solitaire');
       const saved = await until(() => a.w.MGProgress.status().status === 'ok' && a.w.MGProgress.status().hasPlayer);
       check('Saving online', 'a first play is saved to the server', saved, `status: ${a.w.MGProgress.status().status}`);
       testCode = a.w.MGProgress.exportCode();
       let server = null;
       try { server = (await (await fetch(`${apiUnderTest}/v1/me`, authed(testCode))).json()).state; } catch {}
-      check('Saving online', 'the server holds the favourite and the score', server && server.favourites.golf && server.favourites.golf.on && server.bests['hanoi-best-5'] && server.bests['hanoi-best-5'].v === 33);
-      check('Saving online', 'the server holds the player\'s own game list', server && server.lists && Object.values(server.lists).some(l => l.name === 'Smoke list' && l.on && l.games.includes('golf')));
+      check('Saving online', 'the server holds the favourite and the score', server && server.favourites['peg-solitaire'] && server.favourites['peg-solitaire'].on && server.bests['hanoi-best-5'] && server.bests['hanoi-best-5'].v === 33);
+      check('Saving online', 'the server holds the player\'s own game list', server && server.lists && Object.values(server.lists).some(l => l.name === 'Smoke list' && l.on && l.games.includes('peg-solitaire')));
       a.close();
 
       seed({ 'mg-api': apiUnderTest, 'mg-usage-off': '1' });   // usage counting is off so test runs never reach the real dashboard
@@ -555,23 +561,23 @@
       check('Saving online', 'a wrong or malformed code is refused and changes nothing', (await b.w.MGProgress.useCode('not a code')) === 'invalid' && (await b.w.MGProgress.useCode('0'.repeat(32) + '.' + 'A'.repeat(43))) === 'unknown' && !b.w.MGProgress.status().hasPlayer);
       const joined = await b.w.MGProgress.useCode(testCode);
       check('Saving online', 'a second device can use the progress code', joined === 'ok', `result: ${joined}`);
-      check('Saving online', 'the second device gets the game list', b.w.MGProgress.lists().some(l => l.name === 'Smoke list' && l.games.includes('golf')));
-      check('Saving online', 'the second device gets the favourite and the score', b.w.MGProgress.isFav('golf') && b.w.localStorage.getItem('hanoi-best-5') === '33');
+      check('Saving online', 'the second device gets the game list', b.w.MGProgress.lists().some(l => l.name === 'Smoke list' && l.games.includes('peg-solitaire')));
+      check('Saving online', 'the second device gets the favourite and the score', b.w.MGProgress.isFav('peg-solitaire') && b.w.localStorage.getItem('hanoi-best-5') === '33');
       await b.w.MGProgress.eraseOnline();
       const after = await fetch(`${apiUnderTest}/v1/me`, authed(testCode)).then(r => r.status).catch(() => 0);
       check('Saving online', 'erasing online data really erases it and stops syncing', after === 401 && !b.w.MGProgress.status().hasPlayer && !b.w.MGProgress.syncEnabled(), `server answered ${after}`);
-      check('Saving online', 'progress stays on the device after erasing', b.w.MGProgress.isFav('golf'));
+      check('Saving online', 'progress stays on the device after erasing', b.w.MGProgress.isFav('peg-solitaire'));
       b.close();
       testCode = '';
     }
     if (!lenient) {
       // With the server unreachable, the site must carry on and keep everything on the device.
       seed({});
-      const c = await open('games/golf/', 500);
+      const c = await open('games/peg-solitaire/', 500);
       c.d.querySelector('.fav-btn').click();
-      c.d.querySelector('.card').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      c.d.querySelector('.hole:not(.off)').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       await sleep(2500);
-      check('Saving online', 'with the server unreachable, everything still works and is kept on the device', c.w.MGProgress.isFav('golf') && c.w.MGProgress.summary().plays === 1 && ['error', 'offline', 'idle'].includes(c.w.MGProgress.status().status), `status: ${c.w.MGProgress.status().status}`);
+      check('Saving online', 'with the server unreachable, everything still works and is kept on the device', c.w.MGProgress.isFav('peg-solitaire') && c.w.MGProgress.summary().plays === 1 && ['error', 'offline', 'idle'].includes(c.w.MGProgress.status().status), `status: ${c.w.MGProgress.status().status}`);
       c.close();
     }
 
@@ -679,23 +685,23 @@
 
       seed({});
       const seen = [];
-      for (let i = 0; i < 3; i++) { const g = await open('games/golf/', 300); seen.push(g.d.querySelector('.howto').open); g.close(); }
+      for (let i = 0; i < 3; i++) { const g = await open('games/peg-solitaire/', 300); seen.push(g.d.querySelector('.howto').open); g.close(); }
       check('How to play', 'open on the first two visits, folded from the third', seen.join() === 'true,true,false', seen.join());
-      const g3 = await open('games/golf/', 300);
+      const g3 = await open('games/peg-solitaire/', 300);
       g3.d.querySelector('.help-btn').click();
       check('How to play', 'the ? button opens it again', g3.d.querySelector('.howto').open);
       g3.close();
 
       seed({});
       const home = await open('', 600);
-      const game = await open('games/golf/', 500);
+      const game = await open('games/peg-solitaire/', 500);
       game.d.querySelector('.fav-btn').click();
       await sleep(400);
       check('Back button', 'a favourite chosen on a game page shows on the open home page without a refresh', !!home.d.querySelector('#cats .cat[data-chip="favs"]'));
-      home.w.localStorage.setItem('recent', '["golf"]');
+      home.w.localStorage.setItem('recent', '["peg-solitaire"]');
       home.w.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
       await sleep(200);
-      check('Back button', 'a page restored by Back redraws with current data', /Golf/.test((home.d.querySelector('.hero b') || {}).textContent || ''));
+      check('Back button', 'a page restored by Back redraws with current data', /Peg Solitaire/.test((home.d.querySelector('.hero b') || {}).textContent || ''));
       game.close(); home.close();
     }
 
@@ -718,7 +724,7 @@
       check('Kid mode', 'the menu lists only games for children too', [...h.d.querySelectorAll('.drawer-item')].every(a => GAMES.find(g => a.getAttribute('href').includes('/' + g.id + '/')).kids));
       const sInput = h.d.getElementById('search'); sInput.value = 'sudoku'; sInput.dispatchEvent(new Event('input')); await sleep(100);
       const found1 = h.d.querySelectorAll('.item').length;
-      sInput.value = 'mahjong'; sInput.dispatchEvent(new Event('input')); await sleep(100);
+      sInput.value = 'warehouse'; sInput.dispatchEvent(new Event('input')); await sleep(100);
       check('Kid mode', 'search finds children\'s games but not the others', found1 === 1 && !!h.d.querySelector('.empty'));
       sInput.value = ''; sInput.dispatchEvent(new Event('input'));
       h.d.querySelector('[data-sw="kid"]').click(); await sleep(500);
@@ -730,7 +736,7 @@
       const kOn = kh.d.querySelector('#size button[aria-pressed="true"]');
       check('Kid mode', 'a kids game starts on its easiest level', kOn && kOn.dataset.value === '3', kOn && kOn.dataset.value);
       kh.close();
-      const kn = await open('games/mahjong-solitaire/', 500);
+      const kn = await open('games/warehouse/', 500);
       check('Kid mode', 'a game for older players says so and offers a way back', !!kn.d.querySelector('.kidbar a') && !!kn.d.querySelector('.kidbar button'));
       kn.d.querySelector('.kidbar button').click();
       check('Kid mode', 'Play anyway dismisses the notice', !kn.d.querySelector('.kidbar'));
@@ -738,16 +744,16 @@
 
       // Game lists
       seed({});
-      const g1 = await open('games/golf/', 500);
+      const g1 = await open('games/peg-solitaire/', 500);
       g1.d.querySelector('.list-btn').click(); await sleep(400);
       const sheetRows0 = g1.d.querySelectorAll('.sheet-row').length;
       const nameInput = g1.d.querySelector('.sheet-new input'); nameInput.value = '  Train <b>rides</b> '; g1.d.querySelector('.sheet-new').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); await sleep(200);
       const made = g1.w.MGProgress.lists();
-      check('Game lists', 'a game can be saved to a new list from its page, and a list name is kept as plain text', sheetRows0 === 1 && made.length === 1 && made[0].games.join() === 'golf' && !/[<>]/.test(made[0].name), JSON.stringify(made));
+      check('Game lists', 'a game can be saved to a new list from its page, and a list name is kept as plain text', sheetRows0 === 1 && made.length === 1 && made[0].games.join() === 'peg-solitaire' && !/[<>]/.test(made[0].name), JSON.stringify(made));
       const emptyName = g1.d.querySelector('.sheet-new input'); emptyName.value = '   '; g1.d.querySelector('.sheet-new').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true })); await sleep(100);
       check('Game lists', 'a blank name makes no list', g1.w.MGProgress.lists().length === 1);
       g1.d.querySelectorAll('.sheet-row input')[0].click(); await sleep(100);
-      check('Game lists', 'Favourites is one of the lists in the sheet', g1.w.MGProgress.isFav('golf'));
+      check('Game lists', 'Favourites is one of the lists in the sheet', g1.w.MGProgress.isFav('peg-solitaire'));
       g1.close();
 
       const listId = made[0].id;
@@ -769,8 +775,8 @@
 
       // Focus while playing: starts with the first real change to the board, not with a plain tap
       seed({});
-      const f1 = await open('games/golf/', 500);
-      f1.d.querySelector('.card').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await sleep(1500);
+      const f1 = await open('games/peg-solitaire/', 500);
+      f1.d.querySelector('.hole:not(.off)').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); await sleep(1500);
       check('Focus', 'a plain tap does not start it', !f1.d.body.classList.contains('focus') && !f1.d.body.classList.contains('focus-in'));
       f1.d.querySelector('.stage').append(f1.d.createElement('i')); await sleep(2400);
       const handle = f1.d.querySelector('.focus-handle:not(.focus-fav):not(.focus-list)');
@@ -778,7 +784,7 @@
       const favB = f1.d.querySelector('.focus-fav'), listB = f1.d.querySelector('.focus-list');
       check('Focus', 'the heart and list buttons stay within reach', !!favB && !!listB);
       favB.click(); await sleep(150);
-      check('Focus', 'the heart works while focused', f1.w.MGProgress.isFav('golf') && favB.getAttribute('aria-pressed') === 'true');
+      check('Focus', 'the heart works while focused', f1.w.MGProgress.isFav('peg-solitaire') && favB.getAttribute('aria-pressed') === 'true');
       listB.click(); await sleep(400);
       check('Focus', 'the list button opens the save sheet', !!f1.d.querySelector('.sheet-wrap .sheet'));
       f1.d.querySelector('.sheet-done').click(); await sleep(400);
@@ -786,8 +792,8 @@
       check('Focus', 'the handle brings everything back', !f1.d.body.classList.contains('focus') && f1.w.getComputedStyle(f1.d.querySelector('.howto')).visibility !== 'hidden');
       f1.close();
       seed({ 'mg-focus': 'off' });
-      const f2 = await open('games/golf/', 500);
-      f2.d.querySelector('.card').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); f2.d.querySelector('.stage').append(f2.d.createElement('i')); await sleep(1500);
+      const f2 = await open('games/peg-solitaire/', 500);
+      f2.d.querySelector('.hole:not(.off)').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); f2.d.querySelector('.stage').append(f2.d.createElement('i')); await sleep(1500);
       check('Focus', 'it can be turned off in the menu', !f2.d.body.classList.contains('focus'));
       f2.close();
 
@@ -975,17 +981,6 @@
         }
         await sleep(1200);
         return d.querySelector('.win.show') && +d.querySelector('#tries').textContent >= words.length ? 'All words found' : '';
-      });
-      await playNew('Free Cells (a position that only needs the Finish button)', 'games/free-cells/', async (d, w) => {
-        const card = (rank, suit) => ({ id: suit * 13 + rank, rank, suit });
-        const found = [0, 1, 2, 3].map(suit => Array.from({ length: 11 }, (_, i) => card(i + 1, suit)));
-        const tab = [0, 1, 2, 3].map(suit => [card(13, suit), card(12, suit)]).concat([[], [], [], []]);
-        w.__freeCells.load({ cells: [null, null, null, null], found, tab });
-        await sleep(200);
-        const btn = [...d.querySelectorAll('#table .btn')].find(b => b.textContent === 'Finish');
-        if (!btn) return '';
-        btn.click(); await sleep(2200);
-        return d.querySelector('.win.show') && w.localStorage.getItem('freecells-wins') === '1' ? 'Finished' : '';
       });
     }
   } catch (err) {

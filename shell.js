@@ -99,7 +99,7 @@
   const kids = new URLSearchParams(location.search).has('kids') || kidMode;
   document.body.classList.toggle('kidmode', kidMode);
   const href = (g, kidsLink = false) => `${root}games/${g.id}/${kidsLink && g.kids ? '?kids' : ''}`;
-  const HUES = { logic: 28, math: 222, moves: 14, memory: 158, cards: 262 };
+  const HUES = { logic: 28, math: 222, moves: 14, memory: 158 };
   const hueOf = g => { const same = GAMES.filter(x => x.sec === g.sec); return (HUES[g.sec] || 200) + [-6, 3, -3, 6, 0][Math.max(same.indexOf(g), 0) % 5]; };
   // On a game page, the pieces take the colour of the game's section.
   if (game) document.body.style.setProperty('--sec-h', HUES[game.sec] || 200);
@@ -321,7 +321,7 @@
         let mo = null;
         try {
           // Games where a first tap only selects something (and the real action is typing or a second tap) ignore attribute-only changes.
-          const SELECT_FIRST = ['sudoku', 'futoshiki', 'skyscrapers', 'cages', 'magic-square', 'number-pyramid', 'make-24', 'target-number', 'pyramid', 'monte-carlo', 'accordion', 'mahjong-solitaire', 'pentominoes'];
+          const SELECT_FIRST = ['sudoku', 'futoshiki', 'skyscrapers', 'cages', 'magic-square', 'number-pyramid', 'make-24', 'target-number', 'pentominoes'];
           const watchAttrs = !SELECT_FIRST.includes(game.id);
           mo = new MutationObserver(muts => { if (muts.some(m => m.type === 'characterData' || (m.type === 'childList' && (m.addedNodes.length || m.removedNodes.length)) || (watchAttrs && m.type === 'attributes'))) begin(); });
           mo.observe(stage, { childList: true, subtree: true, characterData: true, attributes: watchAttrs, attributeFilter: watchAttrs ? ['class', 'style', 'aria-pressed', 'data-on', 'data-v'] : undefined });
@@ -548,7 +548,7 @@
     document.head.append(s);
   }
   // A player who already has scores for this game has plainly learned it.
-  const OLD_SCORE_KEYS = { '2048': ['2048-best'], 'golf': ['golf-best'], 'peg-solitaire': ['pegs-best'], 'recall': ['sequence-best'], 'grid-recall': ['recall-grid-best'], 'klondike': ['klondike-wins'], 'pyramid': ['pyramid-wins'], 'digit-span': ['span-best-forward', 'span-best-backward'], 'eight-queens': ['queens-found-5', 'queens-found-6', 'queens-found-8'] };
+  const OLD_SCORE_KEYS = { '2048': ['2048-best'], 'peg-solitaire': ['pegs-best'], 'recall': ['sequence-best'], 'grid-recall': ['recall-grid-best'], 'digit-span': ['span-best-forward', 'span-best-backward'], 'eight-queens': ['queens-found-5', 'queens-found-6', 'queens-found-8'] };
   const tutorialDone = () => {
     if (store.get(`tut-done-${game.id}`) === '1' || wonLevels().length) return true;
     if ((OLD_SCORE_KEYS[game.id] || []).some(k => store.get(k) != null)) return true;
@@ -740,15 +740,6 @@
       'odd-one-out': C => c(56, 54, 16, 'D', C) + r(86, 38, 32, 32, 'O', C, 7) + p('M56 92l18 30H38z', 'D', C) + c(104, 108, 16, 'D', C),
       'colour-word': C => r(28, 38, 70, 46, 'D', C, 14) + r(62, 78, 70, 46, 'O', C, 14) + txt('Aa', 63, 71, 28, { D: C.W }),
       'word-search': C => grid(4, 34, 34, 14, 8, (i, j, x, y) => c(x + 7, y + 7, 4, i === j ? 'D' : 'M', C)) + ln('M36 36l78 78', C, 4, 'D'),
-      klondike: C => r(30, 40, 56, 78, 'O', C, 9) + r(52, 46, 56, 78, 'M', C, 9) + r(74, 52, 56, 78, 'W', C, 9) + c(102, 92, 9, 'D', C),
-      pyramid: C => [[80, 40], [62, 70], [98, 70], [44, 100], [80, 100], [116, 100]].map(([x, y], i) => r(x - 15, y - 18, 30, 40, i % 2 ? 'O' : 'M', C, 7)).join(''),
-      golf: C => ln('M70 118V38', C, 4) + p('M70 38l40 14-40 14z', 'D', C) + `<ellipse cx="70" cy="122" rx="30" ry="9" fill="${C.M}"/>` + c(106, 118, 7, 'W', C),
-      'mahjong-solitaire': C => r(36, 56, 48, 64, 'O', C, 9) + r(50, 42, 48, 64, 'M', C, 9) + r(64, 28, 48, 64, 'W', C, 9) + ln('M80 50v28M92 50v28', C, 4),
-      'free-cells': C => [0, 1, 2, 3].map(i => `<rect x="${28 + i * 26}" y="48" width="22" height="34" rx="6" fill="none" stroke="${C.D}" stroke-width="3" stroke-dasharray="5 4"/>`).join('') + r(54, 92, 52, 34, 'D', C, 9),
-      accordion: C => r(26, 56, 40, 56, 'O', C, 7) + r(46, 50, 40, 56, 'M', C, 7) + r(66, 44, 40, 56, 'D', C, 7) + r(86, 38, 40, 56, 'W', C, 7) + ln('M34 124h92', C, 4, 'L'),
-      tripeaks: C => p('M20 120L50 52l30 68z', 'D', C) + p('M60 120L90 40l30 80z', 'M', C) + p('M96 120l22-44 22 44z', 'L', C) + ln('M20 124h120', C, 4),
-      calculation: C => r(30, 36, 28, 40, 'D', C, 6) + r(62, 36, 28, 40, 'M', C, 6) + r(94, 36, 28, 40, 'L', C, 6) + ln('M44 100v22M76 100v22M108 100v22M30 112h100', C, 4, 'M'),
-      'monte-carlo': C => grid(3, 36, 36, 26, 8, (i, j, x, y) => r(x, y, 26, 26, (i === j) ? 'D' : 'O', C, 6)) + ln('M40 40l80 80', C, 3, 'M'),
     };
     return (id, hue) => {
       const f = D[id]; if (!f) return '';

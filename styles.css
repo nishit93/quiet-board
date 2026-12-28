@@ -688,7 +688,6 @@ main.home { padding-top: 22px; }
 .sec-math { --ic-bg: #6667AB; --ic-fg: #FFFFFF; }    /* Very Peri */
 .sec-moves { --ic-bg: #EBA786; --ic-fg: #4A3B33; }   /* Peach Fuzz, deeper */
 .sec-memory { --ic-bg: #5E8F7A; --ic-fg: #FFFFFF; }  /* a calm sage */
-.sec-cards { --ic-bg: #92A8D1; --ic-fg: #26334F; }   /* Serenity */
 .gicon, .mini { background: var(--ic-bg, var(--tile)); color: var(--ic-fg, var(--tile-text)); }
 
 /* ---- Motion: gentle moves between pages and states. Everything here switches off for people who ask for less motion. ---- */
@@ -1476,15 +1475,6 @@ body[data-game="digit-span"] .stage { min-height: 148px; }
 body[data-game="odd-one-out"] .stage { min-height: 259px; }
 body[data-game="colour-word"] .stage { min-height: 133px; }
 body[data-game="word-search"] .stage { min-height: 259px; }
-body[data-game="klondike"] .stage { min-height: 168px; }
-body[data-game="pyramid"] .stage { min-height: 254px; }
-body[data-game="golf"] .stage { min-height: 176px; }
-body[data-game="mahjong-solitaire"] .stage { min-height: 251px; }
-body[data-game="free-cells"] .stage { min-height: 170px; }
-body[data-game="accordion"] .stage { min-height: 396px; }
-body[data-game="tripeaks"] .stage { min-height: 142px; }
-body[data-game="calculation"] .stage { min-height: 267px; }
-body[data-game="monte-carlo"] .stage { min-height: 346px; }
 body[data-game="15-puzzle"] .board { min-height: 259px; }
 
 /* Long lists: rows below the screen are not laid out until they are near. */

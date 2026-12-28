@@ -10,7 +10,7 @@
 // To add a language: add it to LANGS and FILES below, write lang/<code>.js and lang/<code>.games.js, and that is all.
 (() => {
   const LANGS = [{ code: 'en', label: 'English' }, { code: 'hi', label: 'हिन्दी' }];
-  const FILES = { hi: ['hi.js', 'hi.games1.js', 'hi.games2.js', 'hi.games3.js', 'hi.games4.js', 'hi.play.js'] };
+  const FILES = { hi: ['hi.js', 'hi.games1.js', 'hi.games2.js', 'hi.games3.js', 'hi.play.js'] };
 
   let code = 'en';
   try { const v = localStorage.getItem('mg-lang'); if (LANGS.some(l => l.code === v)) code = v; } catch (e) { /* storage may be blocked */ }

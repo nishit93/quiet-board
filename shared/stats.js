@@ -39,11 +39,6 @@
     'recall': { key: 'sequence-best', kind: 'pattern' },
     'grid-recall': { key: 'recall-grid-best', kind: 'level' },
     'digit-span': { prefix: 'span-best-', kind: 'digits', lv: names({ forward: 'Forward', backward: 'Backward' }), order: ['forward', 'backward'] },
-    'golf': { key: 'golf-best', kind: 'cardsleft' },
-    'accordion': { key: 'accordion-best', kind: 'piles' },
-    'tripeaks': { key: 'tripeaks-best', kind: 'cardsleft' },
-    'calculation': { key: 'calculation-best', kind: 'cardsleft' },
-    'monte-carlo': { key: 'montecarlo-best', kind: 'cardsleft' },
     'peg-solitaire': { key: 'pegs-best', kind: 'pegsleft' },
     'maze': { prefix: 'maze-best-', kind: 'steps', lv: names({ 7: 'Small', 10: 'Medium', 14: 'Large' }), order: ['7', '10', '14'] },
     'one-stroke': { prefix: 'stroke-best-', kind: 'moves', lv: levelN },
@@ -53,7 +48,7 @@
     'word-search': { prefix: 'wordsearch-best-', kind: 'moves', lv: grid },
   };
   // Games that only count wins.
-  const COUNTS = { 'klondike': 'klondike-wins', 'pyramid': 'pyramid-wins', 'number-pyramid': 'pyramid-solved', 'pentominoes': 'pento-solved', 'target-number': 'target-solved', 'tchoukaillon': 'tchouk-solved', 'free-cells': 'freecells-wins' };
+  const COUNTS = { 'number-pyramid': 'pyramid-solved', 'pentominoes': 'pento-solved', 'target-number': 'target-solved', 'tchoukaillon': 'tchouk-solved', 'free-cells': 'freecells-wins' };
 
   const show = (kind, v) => {
     switch (kind) {

@@ -300,7 +300,7 @@ const KIDS = GAMES.filter(g => g.kids).length, ALL = GAMES.length, third = x => 
       seed({});
       h = await open('', { wait: 600 });
       const e5 = window.__errs.length;
-      h.w.localStorage.setItem('mg-progress', JSON.stringify({ state: { favourites: { golf: { on: true, t: Date.now() } }, bests: {}, stats: {}, settings: {}, days: [], lists: { lab1: { name: 'Away', games: ['hanoi'], on: true, t: Date.now() } } } }));
+      h.w.localStorage.setItem('mg-progress', JSON.stringify({ state: { favourites: { 'peg-solitaire': { on: true, t: Date.now() } }, bests: {}, stats: {}, settings: {}, days: [], lists: { lab1: { name: 'Away', games: ['hanoi'], on: true, t: Date.now() } } } }));
       h.w.dispatchEvent(new h.w.PageTransitionEvent('pageshow', { persisted: true })); await sleep(300);
       const chips = [...h.d.querySelectorAll('#cats .cat[data-chip]')].map(c => c.dataset.chip).join();
       check('Back button', 'a page restored from memory picks up a favourite and a list changed in the meantime', chips === 'favs,lab1' && !errsSince(e5).length, chips + ' ' + errsSince(e5).join(' | '));
