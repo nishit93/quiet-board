@@ -19,6 +19,7 @@
       math: { name: 'गणित और अंक', short: 'गणित', blurb: 'जोड़-घटाव, लक्ष्य और अंकों के खेल' },
       moves: { name: 'खिसकाओ और जमाओ', short: 'खिसकाओ', blurb: 'टुकड़ों को सही जगह पहुँचाइए' },
       memory: { name: 'याददाश्त और ध्यान', short: 'याददाश्त', blurb: 'याद रखने और ध्यान लगाने की कसरत' },
+      words: { name: 'शब्दों के खेल', short: 'शब्द', blurb: 'अक्षर, अंग्रेज़ी शब्द और कोड' },
     },
 
     dict: {
@@ -181,8 +182,8 @@
 
     patterns: [
       // About: the long paragraph has the number of games in it
-      [/^The Quiet Board is a calm place to think: (\d+) single-player puzzle and mind games from around the world, in one quiet app\. Logic grids, number puzzles, sliding pieces and memory games\. There are no ticking clocks, no lives to lose and nothing to rush\. Play for two minutes or for an hour\.$/,
-        n => `The Quiet Board शांति से दिमाग़ लगाने की जगह है। इसमें दुनिया भर के ${n} पहेली और दिमाग़ी खेल हैं, जो अकेले खेले जाते हैं: तर्क वाले ग्रिड, अंकों की पहेलियाँ, टुकड़े खिसकाने वाले खेल और याददाश्त के खेल। न कोई घड़ी भाग रही है, न जान जाने का डर, न कोई जल्दी। चाहे दो मिनट खेलिए, चाहे घंटा भर।`],
+      [/^The Quiet Board is a calm place to think: (\d+) single-player puzzle and mind games from around the world, in one quiet app\. Logic grids, number puzzles, sliding pieces, word games and memory games\. There are no ticking clocks, no lives to lose and nothing to rush\. Play for two minutes or for an hour\.$/,
+        n => `The Quiet Board शांति से दिमाग़ लगाने की जगह है। इसमें दुनिया भर के ${n} पहेली और दिमाग़ी खेल हैं, जो अकेले खेले जाते हैं: तर्क वाले ग्रिड, अंकों की पहेलियाँ, टुकड़े खिसकाने वाले खेल, शब्दों के खेल और याददाश्त के खेल। न कोई घड़ी भाग रही है, न जान जाने का डर, न कोई जल्दी। चाहे दो मिनट खेलिए, चाहे घंटा भर।`],
 
       // menu and favourites
       [/^See all in (.+) ›$/, '$1 में सब देखें ›'],

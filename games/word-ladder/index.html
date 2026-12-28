@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Word Ladder: free to play, rules and history · The Quiet Board</title>
+  <meta name="theme-color" content="#F6F4EF">
+  <script>try{var t=localStorage.getItem('mg-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <!-- seo:start -->
+  <meta name="description" content="Word Ladder (England, 1877): Change one letter at a time. Free to play online, no sign-up, with rules and history.">
+  <link rel="canonical" href="https://quietboard.org/games/word-ladder/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Quiet Board">
+  <meta property="og:title" content="Word Ladder · The Quiet Board">
+  <meta property="og:description" content="Word Ladder (England, 1877): Change one letter at a time. Free to play online, no sign-up, with rules and history.">
+  <meta property="og:url" content="https://quietboard.org/games/word-ladder/">
+  <meta property="og:image" content="https://quietboard.org/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Word Ladder","url":"https://quietboard.org/games/word-ladder/","description":"Change one letter at a time. Lewis Carroll, who wrote Alice in Wonderland, invented this game on Christmas Day 1877 for two young friends who had asked him for riddles.","genre":["Puzzle","Word games"],"applicationCategory":"Game","gamePlatform":"Web browser","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"image":"https://quietboard.org/icon-512.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"The Quiet Board","url":"https://quietboard.org/"},"audience":{"@type":"PeopleAudience","suggestedMinAge":6}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Quiet Board","item":"https://quietboard.org/"},{"@type":"ListItem","position":2,"name":"Word games","item":"https://quietboard.org/#words"},{"@type":"ListItem","position":3,"name":"Word Ladder","item":"https://quietboard.org/games/word-ladder/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you play Word Ladder?","acceptedAnswer":{"@type":"Answer","text":"Turn the first word into the last one by changing one letter at a time. The outlined word is where you are. Tap the letter you want to change, then choose a new letter below. Every step must be a real English word: CAT, COT, DOT, DOG. Letters stay in their places. You cannot add, remove or swap them. Undo takes back your last step. Hint marks a letter worth changing. Any way that works is fine. The fewest possible steps are shown above, if you want to match them."}},{"@type":"Question","name":"Where does Word Ladder come from?","acceptedAnswer":{"@type":"Answer","text":"Lewis Carroll, who wrote Alice in Wonderland, invented this game on Christmas Day 1877 for two young friends who had asked him for riddles. He first called it Word-Links. In 1879 the magazine Vanity Fair printed his puzzles under the name Doublets, and a small book followed the same year."}},{"@type":"Question","name":"Is Word Ladder free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. Word Ladder on The Quiet Board is free, works in any browser on a phone or computer, needs no account and keeps your best scores on your device."}}]}]}</script>
+  <!-- seo:end -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="The Quiet Board">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .wl-ladder { display: grid; gap: 6px; justify-items: center; padding: 14px 10px; background: var(--board); border-radius: calc(var(--radius) + 4px); }
+    .wl-row { display: grid; grid-template-columns: repeat(var(--n, 4), auto); gap: 6px; }
+    .wl-tile { display: grid; place-items: center; width: 42px; height: 38px; padding: 0; border: 0; border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 1.2rem; font-weight: 700; line-height: 1; }
+    .wl-row.past .wl-tile { opacity: .85; }
+    .wl-row.now .wl-tile { width: 54px; height: 54px; font-size: 1.6rem; border: 2px solid var(--line); cursor: pointer; }
+    .wl-row.now button.wl-tile[aria-pressed="true"] { border-color: var(--lagoon); background: var(--lagoon-soft); color: var(--lagoon-ink); box-shadow: inset 0 0 0 1px var(--lagoon); }
+    .wl-row.goal .wl-tile { background: none; border: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent); }
+    .wl-row.past .hit { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--lagoon); }
+    .wl-row.no { animation: wl-no .25s ease; }
+    .wl-gap { line-height: 1; color: var(--muted); }
+    @keyframes wl-no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .wl-msg { min-height: 1.5em; margin: 10px 0; text-align: center; color: var(--muted); }
+    .wl-keys { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
+    .wl-keys button { flex: 1 1 0; max-width: 40px; min-width: 0; height: 48px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    .wl-keys button:active { background: var(--lagoon-soft); }
+    .wl-keys button:disabled { opacity: .5; cursor: default; }
+    @media (prefers-reduced-motion: reduce) { .wl-row.no { animation: none; } }
+  </style>
+</head>
+<body data-game="word-ladder">
+  <main class="wrap">
+    <div class="stats">
+      <span>Steps <b id="steps">0</b></span>
+      <span>Fewest possible <b id="fewest">–</b></span>
+      <span>Solved <b id="solved">0</b></span>
+    </div>
+
+    <div class="stage">
+      <div class="wl-ladder" id="ladder" data-no-i18n></div>
+      <p class="wl-msg" id="msg" aria-live="polite"></p>
+      <div id="keys" data-no-i18n></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn ghost" id="undo" style="margin-left:0">Undo</button>
+      <button class="btn ghost" id="hint" style="margin-left:0">Hint</button>
+      <button class="btn ghost" id="show" style="margin-left:0">Show answer</button>
+    </div>
+    <div class="controls">
+      <div class="seg" id="size" role="group" aria-label="Word length">
+        <button data-value="3">3 letters</button>
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+      </div>
+      <button class="btn" id="new">New puzzle</button>
+    </div>
+
+
+    <details class="howto">
+      <summary>How to play</summary>
+      <h3>Goal</h3>
+      <p>Turn the first word into the last one by changing one letter at a time.</p>
+      <h3>How it works</h3>
+      <ul>
+        <li>The outlined word is where you are. Tap the letter you want to change, then choose a new letter below.</li>
+        <li>Every step must be a real English word: CAT, COT, DOT, DOG.</li>
+        <li>Letters stay in their places. You cannot add, remove or swap them.</li>
+        <li>Undo takes back your last step. Hint marks a letter worth changing.</li>
+        <li>Any way that works is fine. The fewest possible steps are shown above, if you want to match them.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>Look at the goal first. Which of its letters could you put in place straight away?</li>
+        <li>Vowels are the hinges. Changing the vowel often opens up many new words.</li>
+        <li>Stuck? Work backwards from the goal and see which words are one letter away from it.</li>
+        <li>Sometimes you must change a letter away from the goal to move on.</li>
+      </ul>
+    </details>
+    <script>try{var g=document.body.dataset.game;if((parseInt(localStorage.getItem("seen-"+g),10)||0)<2)document.querySelector("details.howto").open=true}catch(e){}</script>
+    <section class="history" id="history"><h2>The history of Word Ladder</h2>
+      <p>Lewis Carroll, who wrote Alice in Wonderland, invented this game on Christmas Day 1877 for two young friends who had asked him for riddles. He first called it Word-Links. In 1879 the magazine Vanity Fair printed his puzzles under the name Doublets, and a small book followed the same year.</p>
+    </section>
+  </main>
+  <script src="../../games.js"></script>
+  <script src="../../i18n.js"></script>
+  <script src="../../progress.js"></script>
+  <script src="../../shell.js"></script>
+  <script src="../../shared/words.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -977,6 +977,37 @@
         if (bad.length) throw new Error(bad.join('; '));
         return +w.localStorage.getItem('blockfit-best') > 0 ? 'Played' : '';
       });
+      await playNew('Word Ladder (fair puzzles at every length, wrong words refused, hint, undo, answer and a win)', 'games/word-ladder/', async (d, w) => {
+        const g = w.__wordLadder, bad = [], key = c => [...d.querySelectorAll('.wl-keys button')].find(b => b.textContent === c), step = word => { const now = g.state().path.slice(-1)[0], i = [...word].findIndex((c, k) => c !== now[k]); d.querySelectorAll('.wl-row.now .wl-tile')[i].click(); key(word[i]).click(); };
+        for (const n of [3, 4, 5]) {
+          d.querySelector('#size [data-value="' + n + '"]').click();
+          const { known, real } = g.words(n);
+          for (let k = 0; k < 12; k++) {
+            d.getElementById('new').click();
+            const p = g.state(), way = g.route();
+            if (p.size !== n || p.start.length !== n || !way || way.length !== p.fewest || way[way.length - 1] !== p.goal || !way.every(x => known.has(x) && real.has(x))) { bad.push('unfair puzzle ' + p.start + ' ' + p.goal + ' ' + p.fewest + ' ' + way); break; }
+          }
+        }
+        for (const x of ['SHIT', 'FUCK', 'SLUT']) if (g.words(4).real.has(x)) bad.push('a rude word is accepted');
+        if (!g.words(5).real.has('SPICE') || !g.words(3).real.has('CAT')) bad.push('an ordinary word is missing');
+        const p = g.state(); let wrong = null;
+        for (const c of 'QXZJVK') { const x = c + p.start.slice(1); if (!g.words(5).real.has(x)) { wrong = x; break; } }
+        step(wrong);
+        if (g.state().path.length !== 1 || !/not in our word list/.test(d.getElementById('msg').textContent)) bad.push('a made-up word: ' + wrong + ' ' + d.getElementById('msg').textContent);
+        const first = g.route()[0];
+        d.getElementById('hint').click();
+        if (first[g.state().pos] === p.start[g.state().pos]) bad.push('the hint marks the wrong letter');
+        step(first); d.getElementById('undo').click();
+        if (g.state().path.length !== 1) bad.push('undo');
+        d.getElementById('show').click();
+        if (!g.state().done || g.state().path.slice(-1)[0] !== p.goal || d.querySelector('.win.show')) bad.push('show answer');
+        d.getElementById('new').click();
+        const q = g.state(); for (const x of g.route()) step(x);
+        await sleep(1300);
+        if (!g.state().done || !new RegExp('You reached ' + q.goal).test(d.querySelector('.win.show').textContent) || !/fewest possible/.test(d.querySelector('.win p').textContent)) bad.push('the win');
+        if (bad.length) throw new Error(bad.join('; '));
+        return w.localStorage.getItem('ladder-solved') === '1' ? 'Solved' : '';
+      });
       await playNew('Maze', 'games/maze/', async (d, w) => {
         d.querySelector('#size [data-value="7"]').click(); await sleep(150);
         const cells = [...d.querySelectorAll('.mc')], N = 7;

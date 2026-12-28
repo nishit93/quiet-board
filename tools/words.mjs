@@ -1,0 +1,35 @@
+// Builds shared/words.js, the word lists used by the word games. Only needed when the lists should change:
+//   node tools/words.mjs <enable1.txt> <scowl folder>/final
+// ENABLE (public domain) says which words are real. SCOWL (licence in shared/words-license.txt) says which are common.
+// The two lists below are written in rot13 (each letter moved 13 places) so that this file is not itself full of rude words.
+import { readFileSync, writeFileSync } from 'node:fs';
+const rot = s => s.replace(/[a-z]/g, c => String.fromCharCode((c.charCodeAt(0) - 84) % 26 + 97));
+// Never accepted, in any game. A star also covers longer words that begin the same way.
+const RUDE = 'nany* nahf* nefr* nff nffrf nffrq ovgpu* obbo* obare* obax* obfbz* ohttre* ohz ohzf ohgg ohggf pyvg* pbpx pbpxf pbpxl pbba* penc* phz phzf phag* qnza* qnexl qntb* qvpx* qvxr qvxrf qvyqb* qvyqb qbat qbatf qlxr* rarzn* snt sntf snttl snaal sneg* sngfb srpx* srypu sevt sevtf shpx* tbbx* tbl tblvz tlcfl tlc tlcf uryy uryyf ubaxl* ubzb ubzbf ubeal ubbpu ubbre* uhffl wnc wncf wvfz* wvmm* wrj wrjf xvxr* xvaxl xenhg* yrfob* yrmml yrm yrmrf ybvaf zvys zvpx zvpxf anapr anapl anmv* arteb* avtt* abbxl ahqr ahqrf ahqvr betl betv* betnf* cnxv* cnafl crpxre crr crrq crrvat crrf cravf* cvff* cbbs* cbba* cbbc* cbea* cbkl cevpx* chor* chovp chffl* chgm dhrre* dhvz* encr* encrf encre* encva* erpghz fpebg* frzra frk* fuvg* fuvgr* fxnax* fyhg* fzhg fzhgf fzhggl fbq fbqf fcrez* fcvp fcvpf fcnm* fdhnj* gneq* grng* grfgrf gvg gvgf gvggl gbxr gbxrf genaal gheq* gjng* intva* ihyin* jnax* jrapu* juber* jbt jbtf jbc jbcf lvq lvqf lbav* ub ubf uhzc uhzcf uhzcl cvzc* ghfu* ghful ovzob* fchax* fphz* srprf srpny tebva enaql yhfgl yhfg* rerpg* onyyfl pbbpu* pbbfu zbsb* qbcrq urebva bcvhz whaxl obat obatf errsre nob nobf obpur* puvax* erqfxva ylapu* wvtno* ohoon ohool tvzcl tvzc tvzcf pevcc* fcnm ergneq* zbeba* vqvbg* qhapr unerz* vaprfg crqb* encvfg zbyrfg* xnxn* pnpn* chorf pbbaf qnexvr jrgonpx cncvfg';
+// Real words a player may type, but never shown as a start, a goal or part of an answer: gloomy, violent, grown-up or unkind.
+const GRIM = 'xvyy* qrnq* qvr qvrq qvrf qlvat qrngu* tha thaf obzo* jne jnef fubg fubbg* fgno* zheqre* qeht* qehax* orre* jvar* ehz tva nyr nyrf one cho ibqxn cbg jrrq* penpx* pbxr* qbcr* zrgu* fzbxr* pvtne* cvyy cvyyf tbq tbqf qrivy* fngna* qrzba* rivy* ungr* htyl sng snggl qhzo* fghcvq ynzr ybfre* onat* tnat* wrex* fhpx* xabo* onyyf fgevc* fgvss funt* fynt* ubr ubrf unfu fangpu avcf genzc fpng oybj oybbql oybbq* tber* pbecfr gbzo* tenir* unat uhat abbfr fynl* fynva pnapre vyy fvpx* fva fvaf tnl gubat* oen oenf orq ynvq ynl frkl xvff* ohfg* oernfg* guvtu* jbzo ovegu ghzbe hypre ibzvg* chxr* fabg* ohec* oyrrq* jbhaq* gbegher juvc* fync* nohfr* cnavp* areq* sernx* guht* znsvn evbg* erory* fcvg* fcng hevar chf yvpr pevzr* pehry* jerpx* natel entr* srne* funzr* thvyg* ehva* ybff rivpg nefba rarzl ceb pba bcf puv eri yrjq anxrq zbna tbel ovtbg fyvg htu phyg fynir* cfv cuv rgn rgp ivn hcf uhu uhz jrr urf gul rer anl avy fvp ful qbr';
+const tester = list => { const exact = new Set(), starts = []; for (const w of rot(list).split(' ')) w.endsWith('*') ? starts.push(w.slice(0, -1)) : exact.add(w); return w => exact.has(w) || starts.some(s => w.startsWith(s)); };
+const rude = tester(RUDE), grim = tester(GRIM);
+
+const [enableFile, scowl] = process.argv.slice(2);
+const ok = w => /^[a-z]{3,5}$/.test(w);
+const level = {};
+for (const n of [10, 20, 35]) for (const part of ['english', 'american', 'british']) {
+  let text = ''; try { text = readFileSync(`${scowl}/${part}-words.${n}`, 'latin1'); } catch { /* not every part exists */ }
+  for (const w of text.split(/\r?\n/)) if (ok(w) && !(w in level)) level[w] = n;
+}
+const real = [...new Set(readFileSync(enableFile, 'utf8').split(/\r?\n/).filter(ok))].filter(w => !rude(w)).sort();
+const out = {};
+for (const len of [3, 4, 5]) {
+  const all = real.filter(w => w.length === len);
+  // Simple plurals and he/she forms (cats, runs) are left out of the puzzles: they are dull starts and goals.
+  const easy = all.filter(w => level[w] <= 20 && !grim(w) && !/[^s]s$/.test(w.length > 3 ? w : ''));
+  const known = all.filter(w => level[w] <= 35 && !grim(w) && !easy.includes(w));
+  const rest = all.filter(w => !easy.includes(w) && !known.includes(w));
+  out[len] = [easy, known, rest].map(l => l.join(''));
+  console.log(len, 'letters: easy', easy.length, 'known', known.length, 'other real words', rest.length);
+}
+writeFileSync(new URL('../shared/words.js', import.meta.url), `// Word lists for the word games, made by tools/words.mjs (licence: shared/words-license.txt). For each word length: easy words, other
+// well-known words, and the remaining real words, each run together without spaces.
+window.MGWords = ${JSON.stringify(out)};
+`);

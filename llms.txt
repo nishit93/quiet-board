@@ -1,6 +1,6 @@
 # The Quiet Board
 
-> A calm collection of 42 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
+> A calm collection of 43 free single-player puzzle and mind games from around the world. No sign-up; each game has a How to play guide and a short history of where it comes from. Works in any browser on phones and computers.
 
 ## Logic
 
@@ -54,4 +54,8 @@
 - [Digit Span](https://quietboard.org/games/digit-span/): Hold a growing number in mind. Origin: Britain, 1887. British teacher Joseph Jacobs measured how many digits his pupils could repeat in 1887, creating one of the first tests of memory.
 - [Odd One Out](https://quietboard.org/games/odd-one-out/): Find the square with a slightly different shade. Origin: Japan & USA, 1900s. Seeing small differences in colour is a real skill that doctors and designers test.
 - [Colour Word](https://quietboard.org/games/colour-word/): Name the ink, not the word. Origin: USA, 1935. In 1935 the American psychologist John Ridley Stroop showed that people name the ink colour of a word more slowly when the word spells a different colour.
+
+## Word games
+
+- [Word Ladder](https://quietboard.org/games/word-ladder/): Change one letter at a time. Origin: England, 1877. Lewis Carroll, who wrote Alice in Wonderland, invented this game on Christmas Day 1877 for two young friends who had asked him for riddles.
 - [Word Search](https://quietboard.org/games/word-search/): Find the hidden words in the grid. Origin: USA, 1968. The first word search is credited to Norman E.

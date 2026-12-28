@@ -7,6 +7,7 @@ var SECTIONS = [
   { id: 'math', name: 'Math & numbers', blurb: 'Sums, targets and number tricks' },
   { id: 'moves', name: 'Sliding & shapes', blurb: 'Move pieces into place' },
   { id: 'memory', name: 'Memory & focus', blurb: 'Train recall and attention' },
+  { id: 'words', name: 'Word games', blurb: 'Letters, words and codes' },
 ];
 
 var GAMES = [
@@ -58,7 +59,10 @@ var GAMES = [
   { id: 'digit-span', sec: 'memory', kids: true, name: 'Digit Span', origin: 'Britain, 1887', icon: '123', blurb: 'Hold a growing number in mind.' },
   { id: 'odd-one-out', sec: 'memory', kids: true, name: 'Odd One Out', origin: 'Japan & USA, 1900s', icon: '◍', blurb: 'Find the square with a slightly different shade.' },
   { id: 'colour-word', sec: 'memory', kids: true, name: 'Colour Word', origin: 'USA, 1935', icon: 'Aa', blurb: 'Name the ink, not the word.' },
-  { id: 'word-search', sec: 'memory', kids: true, name: 'Word Search', origin: 'USA, 1968', icon: 'ABC', blurb: 'Find the hidden words in the grid.' },
+
+  // Word games
+  { id: 'word-ladder', sec: 'words', kids: true, name: 'Word Ladder', origin: 'England, 1877', icon: 'A→B', blurb: 'Change one letter at a time.' },
+  { id: 'word-search', sec: 'words', kids: true, name: 'Word Search', origin: 'USA, 1968', icon: 'ABC', blurb: 'Find the hidden words in the grid.' },
 ];
 
 // Games with a level or size choice, so they can open one step above the highest level the player has won.
@@ -96,6 +100,7 @@ var LEVELS = {
   'one-stroke': ['stroke-level', 'stroke-best-', '#level'],
   'next-in-line': ['nextline-level', null, '#level'],
   'colour-word': ['colourword-level', null, '#level'],
+  'word-ladder': ['ladder-n', null, '#size'],
   'word-search': ['wordsearch-n', 'wordsearch-best-', '#size'],
 };
 
@@ -105,7 +110,7 @@ var AGES = {
   'bulls-and-cows': [8, 11], 'magic-square': [8, 11], 'make-24': [8, 11], 'number-pyramid': [7, 11], 'water-jugs': [9, 11],
   '15-puzzle': [6, 11], 'hanoi': [6, 11], 'huarong-dao': [8, 11], 'traffic-jam': [6, 11],
   'memory': [4, 8], 'recall': [5, 9], 'schulte-table': [7, 11], 'grid-recall': [6, 10], 'digit-span': [8, 11],
-  'drop-and-merge': [7, 11], 'block-fit': [6, 11],
+  'drop-and-merge': [7, 11], 'block-fit': [6, 11], 'word-ladder': [7, 11],
   'one-stroke': [7, 11], 'next-in-line': [8, 11], 'maze': [6, 11], 'odd-one-out': [5, 9], 'colour-word': [8, 11], 'word-search': [7, 11],
 };
 GAMES.forEach(function (g) { if (g.kids) g.ages = AGES[g.id] || [6, 11]; });

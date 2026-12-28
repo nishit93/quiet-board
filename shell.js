@@ -99,7 +99,7 @@
   const kids = new URLSearchParams(location.search).has('kids') || kidMode;
   document.body.classList.toggle('kidmode', kidMode);
   const href = (g, kidsLink = false) => `${root}games/${g.id}/${kidsLink && g.kids ? '?kids' : ''}`;
-  const HUES = { logic: 28, math: 222, moves: 14, memory: 158 };
+  const HUES = { logic: 28, math: 222, moves: 14, memory: 158, words: 262 };
   const hueOf = g => { const same = GAMES.filter(x => x.sec === g.sec); return (HUES[g.sec] || 200) + [-6, 3, -3, 6, 0][Math.max(same.indexOf(g), 0) % 5]; };
   // On a game page, the pieces take the colour of the game's section.
   if (game) document.body.style.setProperty('--sec-h', HUES[game.sec] || 200);
@@ -741,6 +741,7 @@
       'digit-span': C => [0, 1, 2, 3].map(i => r(28 + i * 26, 62, 22, 36, i < 3 ? 'D' : 'O', C, 7)).join(''),
       'odd-one-out': C => c(56, 54, 16, 'D', C) + r(86, 38, 32, 32, 'O', C, 7) + p('M56 92l18 30H38z', 'D', C) + c(104, 108, 16, 'D', C),
       'colour-word': C => r(28, 38, 70, 46, 'D', C, 14) + r(62, 78, 70, 46, 'O', C, 14) + txt('Aa', 63, 71, 28, { D: C.W }),
+      'word-ladder': C => r(30, 28, 24, 24, 'M', C, 6) + r(58, 28, 24, 24, 'M', C, 6) + r(86, 28, 24, 24, 'M', C, 6) + r(30, 58, 24, 24, 'M', C, 6) + r(58, 58, 24, 24, 'D', C, 6) + r(86, 58, 24, 24, 'M', C, 6) + r(30, 88, 24, 24, 'D', C, 6) + r(58, 88, 24, 24, 'D', C, 6) + r(86, 88, 24, 24, 'M', C, 6),
       'word-search': C => grid(4, 34, 34, 14, 8, (i, j, x, y) => c(x + 7, y + 7, 4, i === j ? 'D' : 'M', C)) + ln('M36 36l78 78', C, 4, 'D'),
     };
     return (id, hue) => {

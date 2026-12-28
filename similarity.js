@@ -3,10 +3,10 @@
 // The home page uses it to put the sections you lean towards first, and, inside each, the games closest to your taste.
 // The taste profile never leaves the device; only a public, id-only ranking of the most loved games is fetched. If this file is missing or broken, the home page simply keeps its default order.
 //
-// Dimensions: deduce, number, space, memory, attention, plan, cards, visual, gentle
+// Dimensions: deduce, number, space, memory, attention, plan, words, visual, gentle
 // A new game needs a row in VEC (the smoke test fails without one).
 (() => {
-  const DIMS = ['deduce', 'number', 'space', 'memory', 'attention', 'plan', 'cards', 'visual', 'gentle'];
+  const DIMS = ['deduce', 'number', 'space', 'memory', 'attention', 'plan', 'words', 'visual', 'gentle'];
   const VEC = {
     'sudoku': [3, 2, 0, 0, 0, 1, 0, 1, 1], 'nonogram': [3, 1, 0, 0, 1, 1, 0, 3, 1], 'binary': [3, 0, 0, 0, 0, 1, 0, 2, 0],
     'futoshiki': [3, 3, 0, 0, 0, 1, 0, 0, 0], 'skyscrapers': [3, 2, 1, 0, 0, 1, 0, 2, 0], 'tents': [3, 0, 1, 0, 0, 2, 0, 2, 0],
@@ -22,7 +22,8 @@
     'drop-and-merge': [0, 3, 2, 0, 1, 3, 0, 1, 1], 'block-fit': [0, 0, 3, 0, 1, 3, 0, 3, 1],
     'memory': [0, 0, 0, 3, 1, 0, 0, 2, 3], 'recall': [0, 0, 0, 3, 2, 0, 0, 1, 1], 'schulte-table': [0, 2, 0, 0, 3, 0, 0, 2, 1],
     'grid-recall': [0, 0, 1, 3, 1, 0, 0, 2, 1], 'digit-span': [0, 2, 0, 3, 0, 0, 0, 0, 0], 'odd-one-out': [0, 0, 0, 0, 3, 0, 0, 3, 3],
-    'colour-word': [0, 0, 0, 1, 3, 0, 0, 1, 0], 'word-search': [0, 0, 0, 0, 3, 0, 0, 2, 2],
+    'colour-word': [0, 0, 0, 1, 3, 0, 0, 1, 0], 'word-search': [0, 0, 0, 0, 3, 0, 3, 2, 2],
+    'word-ladder': [1, 0, 0, 1, 0, 2, 3, 0, 1],
   };
   const NEUTRAL = DIMS.map(() => 1);
 
