@@ -66,6 +66,7 @@ var GAMES = [
   { id: 'anagrams', sec: 'words', kids: true, name: 'Anagrams', origin: 'Ancient Greece', icon: 'TAC', blurb: 'Unmix the letters to find the word.' },
   { id: 'letter-crossword', sec: 'words', kids: true, name: 'Letter Crossword', origin: 'USA, 1913', icon: '╬', blurb: 'Fill a crossword from a few letters.' },
   { id: 'letter-wheel', sec: 'words', kids: true, name: 'Letter Wheel', origin: 'Newspapers, 1900s', icon: 'A◯', blurb: 'Make words around the middle letter.' },
+  { id: 'hidden-word', sec: 'words', kids: true, name: 'Hidden Word', origin: 'USA, 1955', icon: '•?•', blurb: 'Find the word from small clues.' },
   { id: 'cryptogram', sec: 'words', name: 'Cryptogram', origin: 'USA, 1840', icon: 'X=E', blurb: 'Crack the code and read the saying.' },
   { id: 'word-search', sec: 'words', kids: true, name: 'Word Search', origin: 'USA, 1968', icon: 'ABC', blurb: 'Find the hidden words in the grid.' },
 ];
@@ -105,6 +106,7 @@ var LEVELS = {
   'one-stroke': ['stroke-level', 'stroke-best-', '#level'],
   'next-in-line': ['nextline-level', null, '#level'],
   'colour-word': ['colourword-level', null, '#level'],
+  'hidden-word': ['hiddenword-n', null, '#size'],
   'cryptogram': ['cryptogram-level', null, '#level'],
   'letter-crossword': ['lettercross-n', null, '#size'],
   'letter-wheel': ['wheel-n', null, '#size'],
@@ -119,7 +121,7 @@ var AGES = {
   'bulls-and-cows': [8, 11], 'magic-square': [8, 11], 'make-24': [8, 11], 'number-pyramid': [7, 11], 'water-jugs': [9, 11],
   '15-puzzle': [6, 11], 'hanoi': [6, 11], 'huarong-dao': [8, 11], 'traffic-jam': [6, 11],
   'memory': [4, 8], 'recall': [5, 9], 'schulte-table': [7, 11], 'grid-recall': [6, 10], 'digit-span': [8, 11],
-  'drop-and-merge': [7, 11], 'block-fit': [6, 11], 'word-ladder': [7, 11], 'anagrams': [7, 11], 'letter-wheel': [8, 11], 'letter-crossword': [8, 11],
+  'drop-and-merge': [7, 11], 'block-fit': [6, 11], 'word-ladder': [7, 11], 'anagrams': [7, 11], 'letter-wheel': [8, 11], 'letter-crossword': [8, 11], 'hidden-word': [8, 11],
   'one-stroke': [7, 11], 'next-in-line': [8, 11], 'maze': [6, 11], 'odd-one-out': [5, 9], 'colour-word': [8, 11], 'word-search': [7, 11],
 };
 GAMES.forEach(function (g) { if (g.kids) g.ages = AGES[g.id] || [6, 11]; });

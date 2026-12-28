@@ -1190,6 +1190,32 @@
         if (bad.length) throw new Error([...new Set(bad)].join('; '));
         return 'Message solved';
       });
+      await playNew('Hidden Word (fair clues with double letters, wrong words, hint, running out, and a win)', 'games/hidden-word/', async (d, w) => {
+        const g = w.__hiddenWord, bad = [], click = id => d.getElementById(id).click(), told = () => d.getElementById('msg').textContent;
+        const key = c => [...d.querySelectorAll('#pad button')].find(b => b.textContent === c), guess = x => { for (const c of x) key(c).click(); click('enter'); };
+        for (const [a, b, want] of [['SPEED', 'ERASE', '10110'], ['ALLOY', 'LOYAL', '11111'], ['LLAMA', 'ALLOY', '12100'], ['CRANE', 'CRANE', '22222'], ['EERIE', 'THERE', '10102'], ['TOOT', 'BOOK', '0220']]) if (g.mark(a, b).join('') !== want) bad.push('clues for ' + a + ' against ' + b + ': ' + g.mark(a, b).join(''));
+        for (const n of [4, 5]) {
+          const { easy, real } = g.words(n);
+          if (easy.length < 500 || !easy.every(x => real.has(x) && x.length === n)) bad.push('the words of ' + n);
+          d.querySelector('#size [data-value="' + n + '"]').click();
+          if (g.state().word.length !== n || d.querySelectorAll('#now .hw-token').length !== n) bad.push('a round of ' + n);
+        }
+        g.load('CRANE'); guess('XQZJK'); if (g.state().guesses.length || !/not in our word list/.test(told())) bad.push('a made-up word');
+        for (let k = 0; k < 5; k++) click('back'); if (g.state().typed) bad.push('delete');
+        guess('TRAIN'); if (d.querySelectorAll('#list .right').length !== 2 || d.querySelectorAll('#list .near').length !== 1 || key('T').className !== 'none' || key('R').className !== 'right' || key('N').className !== 'near' || g.state().sure[1] !== 'R') bad.push('showing the clues');
+        guess('TRAIN'); if (g.state().guesses.length !== 1 || !/already tried/.test(told())) bad.push('the same guess twice');
+        for (let k = 0; k < 5; k++) click('back');
+        click('hint'); if (Object.keys(g.state().sure).length !== 3 || !/^Letter \d is [A-Z]\.$/.test(told())) bad.push('hint');
+        for (const x of ['HOUSE', 'MOUTH', 'BLIND', 'GHOST', 'FLUTE', 'PIANO']) guess(x);
+        if (g.state().over) bad.push('ending too early');
+        guess('WORLD'); await sleep(1300);
+        if (!g.state().over || !/No guesses left.*CRANE/.test(((d.querySelector('.win.show') || {}).textContent || '').replace(/\s+/g, ' ')) || w.localStorage.getItem('hiddenword-solved')) bad.push('running out of guesses');
+        click('new'); click('show'); if (!g.state().over || !told().includes(g.state().word)) bad.push('show answer');
+        g.load('CRANE'); guess('TRAIN'); guess('CRANE'); await sleep(1700);
+        if (!/Word found.*in 2 guesses/.test(((d.querySelector('.win.show') || {}).textContent || '').replace(/\s+/g, ' ')) || w.localStorage.getItem('hiddenword-solved') !== '1') bad.push('the win');
+        if (bad.length) throw new Error(bad.join('; '));
+        return 'Word found';
+      });
       await playNew('Maze', 'games/maze/', async (d, w) => {
         d.querySelector('#size [data-value="7"]').click(); await sleep(150);
         const cells = [...d.querySelectorAll('.mc')], N = 7;

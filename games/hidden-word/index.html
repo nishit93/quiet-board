@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hidden Word: free to play, rules and history · The Quiet Board</title>
+  <meta name="theme-color" content="#F6F4EF">
+  <script>try{var t=localStorage.getItem('mg-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <!-- seo:start -->
+  <meta name="description" content="Hidden Word (USA, 1955): Find the word from small clues. Free to play online, no sign-up, with rules and history.">
+  <link rel="canonical" href="https://quietboard.org/games/hidden-word/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Quiet Board">
+  <meta property="og:title" content="Hidden Word · The Quiet Board">
+  <meta property="og:description" content="Hidden Word (USA, 1955): Find the word from small clues. Free to play online, no sign-up, with rules and history.">
+  <meta property="og:url" content="https://quietboard.org/games/hidden-word/">
+  <meta property="og:image" content="https://quietboard.org/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Hidden Word","url":"https://quietboard.org/games/hidden-word/","description":"Find the word from small clues. Guessing a secret from small clues is an old pencil and paper pastime.","genre":["Puzzle","Word games"],"applicationCategory":"Game","gamePlatform":"Web browser","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"image":"https://quietboard.org/icon-512.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"The Quiet Board","url":"https://quietboard.org/"},"audience":{"@type":"PeopleAudience","suggestedMinAge":6}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Quiet Board","item":"https://quietboard.org/"},{"@type":"ListItem","position":2,"name":"Word games","item":"https://quietboard.org/#words"},{"@type":"ListItem","position":3,"name":"Hidden Word","item":"https://quietboard.org/games/hidden-word/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you play Hidden Word?","acceptedAnswer":{"@type":"Answer","text":"Find the hidden word. You have eight guesses, and each one tells you something. Tap letters to type a real word, then press Enter. A filled letter is in the right place. A letter with a ring is in the word, but somewhere else. A faint letter is not in the word. The letters below keep track of what you know. A letter can appear more than once in the hidden word. Hint shows you one letter in its place. Show answer ends the round."}},{"@type":"Question","name":"Where does Hidden Word come from?","acceptedAnswer":{"@type":"Answer","text":"Guessing a secret from small clues is an old pencil and paper pastime. Bulls and Cows, played with numbers, may be more than a hundred years old. In 1955 the American Morton M. Rosenfeld turned the idea into a word game called Jotto, in which two players try to find each other's five-letter word and are told only how many letters match. Television shows and computer games later added clues about where each letter belongs, which makes it possible to play alone."}},{"@type":"Question","name":"Is Hidden Word free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. Hidden Word on The Quiet Board is free, works in any browser on a phone or computer, needs no account and keeps your best scores on your device."}}]}]}</script>
+  <!-- seo:end -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="The Quiet Board">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .hw-board { padding: 16px 10px; background: var(--board); border-radius: calc(var(--radius) + 4px); }
+    .hw-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .hw-list:not(:empty) { margin-bottom: 12px; }
+    .hw-row, .hw-now { display: flex; justify-content: center; gap: 10px; }
+    .hw-now[hidden] { display: none; }
+    .hw-token { position: relative; display: grid; place-items: center; width: 46px; height: 46px; box-sizing: border-box; border-radius: 50%; border: 2px solid transparent; font-size: 1.35rem; font-weight: 700; line-height: 1; color: var(--text); }
+    /* Told apart by shape as well as colour: filled, ringed, or plain and faint. */
+    .hw-token.right { background: var(--lagoon); border-color: var(--lagoon); color: var(--on-accent); }
+    .hw-token.near { border: 3px solid var(--hint); background: var(--hint-soft); }
+    .hw-token.none { color: var(--muted); font-weight: 400; opacity: .75; }
+    .hw-token.typed { background: var(--surface); border-color: var(--text); }
+    .hw-token.open, .hw-token.known { border: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent); }
+    .hw-token.known { color: var(--lagoon-ink); background: var(--lagoon-soft); opacity: .8; }
+    .no { animation: hw-no .25s ease; }
+    @keyframes hw-no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .hw-msg { min-height: 3em; margin: 10px 0 4px; text-align: center; color: var(--muted); }
+    .hw-pad { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; max-width: 380px; margin: 0 auto; }
+    .hw-pad button { height: 44px; padding: 0; border: 2px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    .hw-pad button:active { background: var(--lagoon-soft); }
+    .hw-pad .right { background: var(--lagoon); border-color: var(--lagoon); color: var(--on-accent); }
+    .hw-pad .near { border: 3px solid var(--hint); background: var(--hint-soft); }
+    .hw-pad .none { background: none; border-color: transparent; color: var(--muted); font-weight: 400; opacity: .6; }
+    .hw-acts { display: flex; justify-content: center; gap: 12px; margin-top: 12px; }
+    .hw-acts .btn { flex: 0 1 140px; margin: 0; }
+    @media (prefers-reduced-motion: reduce) { .no { animation: none; } }
+  </style>
+</head>
+<body data-game="hidden-word">
+  <main class="wrap">
+    <div class="stats">
+      <span>Guesses left <b id="left">8</b></span>
+      <span>Solved <b id="solved">0</b></span>
+    </div>
+
+    <div class="stage">
+      <div class="hw-board" data-no-i18n>
+        <ol class="hw-list" id="list"></ol>
+        <div class="hw-now" id="now"></div>
+      </div>
+      <p class="hw-msg" id="msg" aria-live="polite"></p>
+      <div class="hw-pad" id="pad" data-no-i18n></div>
+      <div class="hw-acts">
+        <button class="btn ghost" id="back">Delete</button>
+        <button class="btn" id="enter">Enter</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn ghost" id="hint" style="margin-left:0">Hint</button>
+      <button class="btn ghost" id="show" style="margin-left:0">Show answer</button>
+    </div>
+    <div class="controls">
+      <div class="seg" id="size" role="group" aria-label="Word length">
+        <button data-value="4">4 letters</button>
+        <button data-value="5">5</button>
+      </div>
+      <button class="btn" id="new">New word</button>
+    </div>
+
+
+
+
+
+    <details class="howto">
+      <summary>How to play</summary>
+      <h3>Goal</h3>
+      <p>Find the hidden word. You have eight guesses, and each one tells you something.</p>
+      <h3>How it works</h3>
+      <ul>
+        <li>Tap letters to type a real word, then press Enter.</li>
+        <li>A filled letter is in the right place. A letter with a ring is in the word, but somewhere else. A faint letter is not in the word.</li>
+        <li>The letters below keep track of what you know.</li>
+        <li>A letter can appear more than once in the hidden word.</li>
+        <li>Hint shows you one letter in its place. Show answer ends the round.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>Start with a word that has common letters, such as E, A, R, T and O.</li>
+        <li>A second guess with five new letters often tells you more than using the first ones again.</li>
+        <li>Look at the rings: where have you not tried that letter yet?</li>
+        <li>Letters in the right place wait for you in the empty row, so that you do not have to remember them.</li>
+      </ul>
+    </details>
+    <script>try{var g=document.body.dataset.game;if((parseInt(localStorage.getItem("seen-"+g),10)||0)<2)document.querySelector("details.howto").open=true}catch(e){}</script>
+    <section class="history" id="history"><h2>The history of Hidden Word</h2>
+      <p>Guessing a secret from small clues is an old pencil and paper pastime. Bulls and Cows, played with numbers, may be more than a hundred years old. In 1955 the American Morton M. Rosenfeld turned the idea into a word game called Jotto, in which two players try to find each other's five-letter word and are told only how many letters match. Television shows and computer games later added clues about where each letter belongs, which makes it possible to play alone.</p>
+    </section>
+  </main>
+  <script src="../../games.js"></script>
+  <script src="../../i18n.js"></script>
+  <script src="../../progress.js"></script>
+  <script src="../../shell.js"></script>
+  <script src="../../shared/words.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -59,6 +59,7 @@
     'next-in-line': [tap('Look at how the numbers change, then tap the one that comes next.', '.opt|0'), look('A wrong answer ends the run, so take your time.')],
     'odd-one-out': [tap('Tap the square whose shade is a little different.', '.sq|1'), look('Each right answer makes the grid bigger and the difference smaller.')],
     'colour-word': [tap('Tap the colour the word is written in, not the word itself.', '.ckey|1'), look('There is no clock. Ten rounds make a game.')],
+    'hidden-word': [tap2('Tap letters to type a word, then press Enter.', '#pad button|19', '#pad button|14'), look('A filled letter is in the right place. A ring means it belongs somewhere else.')],
     'cryptogram': [tap2('Tap a square, then choose the letter you think it is.', '#text .cg-cell:not(.fixed)|0', '#keys button|2'), look('The same code always means the same letter. Fill them all to read the message.')],
     'letter-crossword': [tap2('Tap letters to build a word, then press Enter.', '#wheel .lc-tile|0', '#wheel .lc-tile|1'), look('If it belongs in the crossword, it goes to its place by itself.')],
     'letter-wheel': [tap2('Tap letters to build a word. Always use the middle one.', '#wheel .lw-tile|0', '#wheel .lw-tile|1'), look('Press Enter to add the word. Reach the goal to solve the wheel.')],
