@@ -50,7 +50,7 @@
     'word-search': { prefix: 'wordsearch-best-', kind: 'moves', lv: grid },
   };
   // Games that only count wins.
-  const COUNTS = { 'number-pyramid': 'pyramid-solved', 'pentominoes': 'pento-solved', 'target-number': 'target-solved', 'tchoukaillon': 'tchouk-solved', 'word-ladder': 'ladder-solved' };
+  const COUNTS = { 'number-pyramid': 'pyramid-solved', 'pentominoes': 'pento-solved', 'target-number': 'target-solved', 'tchoukaillon': 'tchouk-solved', 'word-ladder': 'ladder-solved', 'anagrams': 'anagrams-solved' };
 
   const show = (kind, v) => {
     switch (kind) {

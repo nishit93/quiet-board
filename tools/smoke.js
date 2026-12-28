@@ -1008,6 +1008,29 @@
         if (bad.length) throw new Error(bad.join('; '));
         return w.localStorage.getItem('ladder-solved') === '1' ? 'Solved' : '';
       });
+      await playNew('Anagrams (every set has an answer, any real word counts, hint, answer, and a full round)', 'games/anagrams/', async (d, w) => {
+        const g = w.__anagrams, bad = [], click = id => d.getElementById(id).click();
+        const spell = word => { for (const c of word) { const b = [...d.querySelectorAll('#tiles .an-tile')].find(x => !x.disabled && x.textContent === c); if (!b) throw new Error('no tile for ' + c + ' in ' + word); b.click(); } };
+        for (const n of [3, 4, 5]) {
+          const { sets, familiar, real } = g.words(n);
+          if (sets.length < 200 || !sets.every(k => familiar[k] && familiar[k].every(x => real.has(x) && [...x].sort().join('') === k))) bad.push('word sets of ' + n);
+          d.querySelector('#size [data-value="' + n + '"]').click();
+          if (g.state().letters.length !== n || !g.answers().length) bad.push('a round of ' + n);
+        }
+        const p = g.state(), wrong = [...p.letters].join('');
+        if (!g.words(5).real.has(wrong)) { spell(wrong); if (g.state().over || !/not in our word list/.test(d.getElementById('msg').textContent)) bad.push('a made-up word: ' + wrong); }
+        click('clear'); if (g.state().placed.length) bad.push('clear');
+        click('hint');
+        if (g.state().placed.length !== 1 || !g.answers().some(a => a[0] === g.state().letters[g.state().placed[0]])) bad.push('hint');
+        click('skip');
+        if (!g.state().over || !g.answers().includes(g.state().placed.map(i => g.state().letters[i]).join('')) || g.state().alone !== 0) bad.push('show answer');
+        click('new');
+        for (let k = 0; k < 5; k++) { spell(g.answers()[g.answers().length - 1]); if (!g.state().over) { bad.push('word ' + (k + 1)); break; } if (k < 4) click('next'); }
+        await sleep(1700);
+        if (g.state().alone !== 5 || !/all 5 words without help/.test((d.querySelector('.win.show') || {}).textContent || '')) bad.push('the win');
+        if (bad.length) throw new Error(bad.join('; '));
+        return w.localStorage.getItem('anagrams-solved') === '5' ? 'Round finished' : '';
+      });
       await playNew('Maze', 'games/maze/', async (d, w) => {
         d.querySelector('#size [data-value="7"]').click(); await sleep(150);
         const cells = [...d.querySelectorAll('.mc')], N = 7;

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Anagrams: free to play, rules and history · The Quiet Board</title>
+  <meta name="theme-color" content="#F6F4EF">
+  <script>try{var t=localStorage.getItem('mg-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <!-- seo:start -->
+  <meta name="description" content="Anagrams (Ancient Greece): Unmix the letters to find the word. Free to play online, no sign-up, with rules and history.">
+  <link rel="canonical" href="https://quietboard.org/games/anagrams/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="The Quiet Board">
+  <meta property="og:title" content="Anagrams · The Quiet Board">
+  <meta property="og:description" content="Anagrams (Ancient Greece): Unmix the letters to find the word. Free to play online, no sign-up, with rules and history.">
+  <meta property="og:url" content="https://quietboard.org/games/anagrams/">
+  <meta property="og:image" content="https://quietboard.org/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"VideoGame","name":"Anagrams","url":"https://quietboard.org/games/anagrams/","description":"Unmix the letters to find the word. People have rearranged letters for well over two thousand years.","genre":["Puzzle","Word games"],"applicationCategory":"Game","gamePlatform":"Web browser","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en","isAccessibleForFree":true,"image":"https://quietboard.org/icon-512.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"The Quiet Board","url":"https://quietboard.org/"},"audience":{"@type":"PeopleAudience","suggestedMinAge":6}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The Quiet Board","item":"https://quietboard.org/"},{"@type":"ListItem","position":2,"name":"Word games","item":"https://quietboard.org/#words"},{"@type":"ListItem","position":3,"name":"Anagrams","item":"https://quietboard.org/games/anagrams/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you play Anagrams?","acceptedAnswer":{"@type":"Answer","text":"Put the mixed letters in order to make a real word. Tap the letters in the order you want. Tap a letter in the word to take it back. Use every letter once. Any real English word made of them counts. Mix shuffles the letters, which often helps you see the word. Hint puts one letter in place. Show answer gives you the word and moves on. A round has five words. There is no clock."}},{"@type":"Question","name":"Where does Anagrams come from?","acceptedAnswer":{"@type":"Answer","text":"People have rearranged letters for well over two thousand years. The habit is often traced to Lycophron, a Greek poet of the third century BC, who is said to have pleased the king and queen of Egypt by finding flattering words in their names. In the 1600s King Louis XIII of France is said to have paid a man just to make anagrams. Letter games for the home became popular in the Victorian age."}},{"@type":"Question","name":"Is Anagrams free to play?","acceptedAnswer":{"@type":"Answer","text":"Yes. Anagrams on The Quiet Board is free, works in any browser on a phone or computer, needs no account and keeps your best scores on your device."}}]}]}</script>
+  <!-- seo:end -->
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="The Quiet Board">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="../../fonts/fonts.css">
+  <link rel="stylesheet" href="../../styles.css">
+  <style>
+    .an-board { padding: 20px 10px; background: var(--board); border-radius: calc(var(--radius) + 4px); }
+    .an-row { display: flex; justify-content: center; gap: 8px; }
+    .an-row + .an-row { margin-top: 20px; }
+    .an-tile, .an-slot { display: grid; place-items: center; flex: 0 1 56px; height: 56px; min-width: 0; padding: 0; border-radius: 12px; font: inherit; font-size: 1.6rem; font-weight: 700; line-height: 1; }
+    .an-tile { border: 2px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; touch-action: manipulation; }
+    .an-tile:active { background: var(--lagoon-soft); }
+    .an-tile.used { opacity: .25; cursor: default; }
+    .an-slot { border: 2px dashed color-mix(in srgb, var(--muted) 60%, transparent); }
+    .right .an-tile { border-color: var(--lagoon); background: var(--lagoon-soft); color: var(--lagoon-ink); opacity: 1; }
+    .no { animation: an-no .25s ease; }
+    @keyframes an-no { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .an-msg { min-height: 1.5em; margin: 12px 0 4px; text-align: center; color: var(--muted); }
+    .an-more { margin: 0 0 8px; text-align: center; color: var(--muted); }
+    .an-next { display: flex; justify-content: center; min-height: 52px; }
+    .an-next [hidden] { display: none; }
+    @media (prefers-reduced-motion: reduce) { .no { animation: none; } }
+  </style>
+</head>
+<body data-game="anagrams">
+  <main class="wrap">
+    <div class="stats">
+      <span>Word <b id="word">1/5</b></span>
+      <span>Without help <b id="alone">0</b></span>
+      <span>Solved <b id="solved">0</b></span>
+    </div>
+
+    <div class="stage">
+      <div class="an-board" data-no-i18n>
+        <div class="an-row" id="slots"></div>
+        <div class="an-row" id="tiles"></div>
+      </div>
+      <p class="an-msg" id="msg" aria-live="polite"></p>
+      <p class="an-more" hidden><span>Same letters:</span> <b id="found" data-no-i18n></b></p>
+      <div class="an-next"><button class="btn" id="next" style="margin-left:0" hidden>Next word</button></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn ghost" id="clear" style="margin-left:0">Clear</button>
+      <button class="btn ghost" id="mix" style="margin-left:0">Mix</button>
+      <button class="btn ghost" id="hint" style="margin-left:0">Hint</button>
+      <button class="btn ghost" id="skip" style="margin-left:0">Show answer</button>
+    </div>
+    <div class="controls">
+      <div class="seg" id="size" role="group" aria-label="Word length">
+        <button data-value="3">3 letters</button>
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+      </div>
+      <button class="btn" id="new">New round</button>
+    </div>
+
+
+
+    <details class="howto">
+      <summary>How to play</summary>
+      <h3>Goal</h3>
+      <p>Put the mixed letters in order to make a real word.</p>
+      <h3>How it works</h3>
+      <ul>
+        <li>Tap the letters in the order you want. Tap a letter in the word to take it back.</li>
+        <li>Use every letter once. Any real English word made of them counts.</li>
+        <li>Mix shuffles the letters, which often helps you see the word.</li>
+        <li>Hint puts one letter in place. Show answer gives you the word and moves on.</li>
+        <li>A round has five words. There is no clock.</li>
+      </ul>
+      <h3>Tips</h3>
+      <ul>
+        <li>Look for letters that like to be together, such as TH, CH, ST and EA.</li>
+        <li>Try each letter as the first one and see what could follow.</li>
+        <li>Set the vowels aside and think about where they could go.</li>
+        <li>Some sets make more than one word. EAT, TEA and ATE all count.</li>
+      </ul>
+    </details>
+    <script>try{var g=document.body.dataset.game;if((parseInt(localStorage.getItem("seen-"+g),10)||0)<2)document.querySelector("details.howto").open=true}catch(e){}</script>
+    <section class="history" id="history"><h2>The history of Anagrams</h2>
+      <p>People have rearranged letters for well over two thousand years. The habit is often traced to Lycophron, a Greek poet of the third century BC, who is said to have pleased the king and queen of Egypt by finding flattering words in their names. In the 1600s King Louis XIII of France is said to have paid a man just to make anagrams. Letter games for the home became popular in the Victorian age.</p>
+    </section>
+  </main>
+  <script src="../../games.js"></script>
+  <script src="../../i18n.js"></script>
+  <script src="../../progress.js"></script>
+  <script src="../../shell.js"></script>
+  <script src="../../shared/words.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
